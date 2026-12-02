@@ -341,6 +341,14 @@ CoreState {
 
     function reportPill(name, v) {
         pillFracMap[name] = v;
+        updatePillFrac();
+    }
+    // a monitor was unplugged: its island is gone, so its last value must not hold the others back
+    function forgetPill(name) {
+        delete pillFracMap[name];
+        updatePillFrac();
+    }
+    function updatePillFrac() {
         // the LOWEST value: an island morphs only when the pill is on screen on every monitor
         var m = 1, any = false;
         for (var k in pillFracMap) { m = Math.min(m, pillFracMap[k]); any = true; }

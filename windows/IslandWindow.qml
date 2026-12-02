@@ -169,7 +169,9 @@ Variants {
                     return Math.max(0, Math.min(1, (anchors.topMargin - hid) / (shw - hid)));
                 }
                 onSlideFracChanged: rootWindow.reportPill(islandWindow.modelData.name, slideFrac)
-                Component.onCompleted: rootWindow.reportPill(islandWindow.modelData.name, slideFrac)
+                property string pillScreen: ""      // kept: modelData is already gone while the window is destroyed
+                Component.onCompleted: { pillScreen = islandWindow.modelData.name; rootWindow.reportPill(pillScreen, slideFrac); }
+                Component.onDestruction: if (typeof rootWindow.forgetPill === "function") rootWindow.forgetPill(pillScreen)
 
                 // 0..1 value for the expanded layout (clock glides to the left, fonts grow)
                 property real expandT: state === "expanded" ? 1.0 : 0.0
