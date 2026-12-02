@@ -272,13 +272,13 @@ QtObject {
         // ---- song change animation (Config > Island: speed and fade) ----
         // next song: cover and text slide in towards the RIGHT, previous song: towards the LEFT.
         property real trackFx: 1
-        readonly property int tdir: root.host.trackDir
-        readonly property real fadeMul: root.host.trackAnimFade ? (0.1 + 0.9 * trackFx) : 1.0
+        readonly property int tdir: root.host.songSlide.trackDir
+        readonly property real fadeMul: root.host.songSlide.trackAnimFade ? (0.1 + 0.9 * trackFx) : 1.0
         Connections {
-            target: root.host
+            target: root.host.songSlide
             function onTrackChangeSeqChanged() { if (root.host.animEnabled) trackAnim.restart(); }
         }
-        NumberAnimation { id: trackAnim; target: root; property: "trackFx"; from: 0; to: 1; duration: root.host.trackAnimMs; easing.type: Easing.OutCubic }
+        NumberAnimation { id: trackAnim; target: root; property: "trackFx"; from: 0; to: 1; duration: root.host.songSlide.trackAnimMs; easing.type: Easing.OutCubic }
 
         Rectangle {
             anchors.fill: parent

@@ -649,7 +649,7 @@ CoreState {
                 var p = line.split("\u2016");
                 var title = p.length >= 2 ? p[1].trim() : "";
                 mediaStatus = p.length >= 2 ? p[0].trim() : "";
-                if (title !== mprisTitle && mprisTitle !== "" && title !== "") { trackDir = 1; trackChangeSeq++; }   // the island's song change animation
+                if (title !== mprisTitle && mprisTitle !== "" && title !== "") { songSlide.trackDir = 1; songSlide.trackChangeSeq++; }   // the island's song change animation
                 mprisTitle = title;
                 mprisArtist = p.length >= 3 ? p[2].trim() : "";
                 mprisArt = p.length >= 4 ? p[3].trim() : "";
@@ -699,7 +699,7 @@ CoreState {
     // not an MPRIS player, so it is controlled directly; any other MPRIS player is only used when Navidrome is not playing.
     function musicStep(dir) {
         var n = navidrome;
-        trackDirHint = dir > 0 ? 1 : -1;          // tells the song change animation which way to move
+        songSlide.trackDirHint = dir > 0 ? 1 : -1;          // tells the song change animation which way to move
         if (n && n.active) {
             var names = dir > 0 ? ["next"] : ["prev", "previous", "prevTrack", "previousTrack", "back"];
             for (var i = 0; i < names.length; i++) {
@@ -715,7 +715,7 @@ CoreState {
     function musicAlbumStep(dir) {
         var n = navidrome;
         if (!n || !n.active) return;
-        trackDirHint = dir > 0 ? 1 : -1;
+        songSlide.trackDirHint = dir > 0 ? 1 : -1;
         if (dir > 0) n.nextAlbum(); else n.prevAlbum();
     }
 
@@ -940,37 +940,8 @@ CoreState {
     property int pillWidth: 100          // 60 .. 260
     property int pillHeight: 34          // 26 .. 64
 
-    // ---- song change animation (expanded layout + the desktop music widget) ----
-    property int trackAnimMs: 420        // duration in ms, 150 .. 1200
-    property bool trackAnimFade: true    // fade in / out while sliding
-    property int trackDir: 1             // direction of the LAST change: +1 = next (moves right), -1 = previous (moves left)
-    property int trackChangeSeq: 0       // +1 on every song change: views start their animation when this changes
-    property int trackDirHint: 0         // set by "next" / "previous" actions right before they run (0 = unknown)
-    property var trackHistory: []
-
-    readonly property string trackKeyNow: (navidrome && navidrome.active) ? (navidrome.current.title + "|" + navidrome.current.artist) : ""
-    onTrackKeyNowChanged: {
-        if (trackKeyNow === "") return;
-        trackDir = trackDirectionFor(trackKeyNow);
-        trackChangeSeq++;
-    }
-
-    // Direction of a song change: an explicit hint (fifo / click) wins; otherwise going back to the song that was playing
-    // before the current one counts as "previous", everything else (also the end of a song) as "next".
-    function trackDirectionFor(key) {
-        var d = trackDirHint;
-        trackDirHint = 0;
-        var h = trackHistory;
-        var back = h.length >= 2 && h[h.length - 2] === key;
-        if (d === 0) d = back ? -1 : 1;
-        if (d < 0 && back) h.pop(); else h.push(key);
-        if (h.length > 30) h.shift();
-        trackHistory = h;
-        return d;
-    }
-
-    // Config > Island: play the animation once without changing the song
-    function previewTrackAnim(dir) { trackDir = dir; trackChangeSeq++; }
+    readonly property alias songSlide: songSlideService
+    SongSlideService { id: songSlideService; host: rootWindow }
 
     // ---- connection addresses (Config > Connections) ----
     // Server mode (Config > Connections), OFF by default: the Navidrome client, its tab, the desktop player widget, the Server tab and the

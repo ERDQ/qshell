@@ -675,13 +675,13 @@ Variants {
         // ---- song change animation (Config > Island: speed and fade) ----
         // next song: the new title / cover slide in towards the RIGHT, previous song: towards the LEFT.
         property real trackFx: 1
-        readonly property int tdir: rootWindow.trackDir
-        readonly property real fadeMul: rootWindow.trackAnimFade ? (0.1 + 0.9 * trackFx) : 1.0
+        readonly property int tdir: rootWindow.songSlide.trackDir
+        readonly property real fadeMul: rootWindow.songSlide.trackAnimFade ? (0.1 + 0.9 * trackFx) : 1.0
         Connections {
-            target: rootWindow
+            target: rootWindow.songSlide
             function onTrackChangeSeqChanged() { if (self.visible && rootWindow.animEnabled) trackAnim.restart(); }
         }
-        NumberAnimation { id: trackAnim; target: self; property: "trackFx"; from: 0; to: 1; duration: rootWindow.trackAnimMs; easing.type: Easing.OutCubic }
+        NumberAnimation { id: trackAnim; target: self; property: "trackFx"; from: 0; to: 1; duration: rootWindow.songSlide.trackAnimMs; easing.type: Easing.OutCubic }
         opacity: hub.islandBar.fxOp(hub.islandBar.pExp, 1)
         visible: hub.islandBar.pExp > 0
         transform: Translate { x: hub.islandBar.fxX(hub.islandBar.pExp, 1, 0); y: hub.islandBar.fxY(hub.islandBar.pExp, 1, -1) }
@@ -751,11 +751,11 @@ Variants {
             onClicked: (mouse) => {
                 if (!self.hasTrack) return;
                 if (self.nd) {
-                    if (mouse.button === Qt.RightButton) { rootWindow.trackDirHint = 1; rootWindow.navidrome.next(); }
+                    if (mouse.button === Qt.RightButton) { rootWindow.songSlide.trackDirHint = 1; rootWindow.navidrome.next(); }
                     else rootWindow.navidrome.togglePause();
                 } else {
                     // any MPRIS player: left click = play / pause, right click = next song
-                    if (mouse.button === Qt.RightButton) { rootWindow.trackDirHint = 1; rootWindow.runAction("playerctl next", true); }
+                    if (mouse.button === Qt.RightButton) { rootWindow.songSlide.trackDirHint = 1; rootWindow.runAction("playerctl next", true); }
                     else rootWindow.runAction("playerctl play-pause", true);
                 }
             }

@@ -123,12 +123,12 @@ Row {
                 width: 54
                 height: 22
                 radius: 11
-                color: rootWindow.trackAnimFade ? rootWindow.themeAccent : rootWindow.themeAltBg
+                color: rootWindow.songSlide.trackAnimFade ? rootWindow.themeAccent : rootWindow.themeAltBg
                 Behavior on color { ColorAnimation { duration: rootWindow.ui(120) } }
                 Text {
                     anchors.centerIn: parent
-                    text: rootWindow.trackAnimFade ? I18n.tr("On") : I18n.tr("Off")
-                    color: rootWindow.trackAnimFade ? rootWindow.themeOnAccent : rootWindow.themeMuted
+                    text: rootWindow.songSlide.trackAnimFade ? I18n.tr("On") : I18n.tr("Off")
+                    color: rootWindow.songSlide.trackAnimFade ? rootWindow.themeOnAccent : rootWindow.themeMuted
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                     font.pixelSize: 11
                     font.bold: true
@@ -136,7 +136,7 @@ Row {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: { rootWindow.trackAnimFade = !rootWindow.trackAnimFade; rootWindow.saveSettings(); }
+                    onClicked: { rootWindow.songSlide.trackAnimFade = !rootWindow.songSlide.trackAnimFade; rootWindow.saveSettings(); }
                 }
             }
         }
@@ -160,7 +160,7 @@ Row {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: { rootWindow.previewTrackAnim(-1); }
+                    onClicked: { rootWindow.songSlide.previewTrackAnim(-1); }
                 }
             }
             Rectangle {
@@ -181,7 +181,7 @@ Row {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: { rootWindow.previewTrackAnim(1); }
+                    onClicked: { rootWindow.songSlide.previewTrackAnim(1); }
                 }
             }
         }

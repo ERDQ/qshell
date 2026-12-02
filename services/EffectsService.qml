@@ -22,7 +22,7 @@ Scope {
         case "fspace": return mod.host.fontSpacing10;
         case "pillw": return mod.host.pillWidth;
         case "pillh": return mod.host.pillHeight;
-        case "trackms": return mod.host.trackAnimMs;
+        case "trackms": return mod.host.songSlide.trackAnimMs;
         case "lockmin": return mod.host.screenLock.lockMinutes;
         case "lockspeed": return mod.host.screenLock.lockAnimPct;
         case "wpspeed": return mod.host.wallpaper.wpSpeedPct;
@@ -47,7 +47,7 @@ Scope {
         case "fspace": mod.host.fontSpacing10 = v; break;
         case "pillw": mod.host.pillWidth = v; break;
         case "pillh": mod.host.pillHeight = v; break;
-        case "trackms": mod.host.trackAnimMs = v; break;
+        case "trackms": mod.host.songSlide.trackAnimMs = v; break;
         case "lockmin": mod.host.screenLock.lockMinutes = v; break;
         case "lockspeed": mod.host.screenLock.lockAnimPct = v; break;
         case "wpspeed": mod.host.wallpaper.wpSpeedPct = v; break;
@@ -72,7 +72,7 @@ Scope {
         case "fspace": return (mod.host.fontSpacing10 / 10).toFixed(1) + " px";
         case "pillw": return mod.host.pillWidth + " px";
         case "pillh": return mod.host.pillHeight + " px";
-        case "trackms": return mod.host.trackAnimMs + " ms";
+        case "trackms": return mod.host.songSlide.trackAnimMs + " ms";
         case "lockmin": return mod.host.screenLock.lockMinutes + (mod.host.screenLock.lockMinutes === 1 ? " minute" : " minutes");
         case "lockspeed": return "%" + mod.host.screenLock.lockAnimPct;
         case "wpspeed": return "%" + mod.host.wallpaper.wpSpeedPct;
