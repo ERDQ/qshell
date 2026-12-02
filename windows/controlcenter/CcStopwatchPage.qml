@@ -72,7 +72,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: modelData.id === "toggle" ? (rootWindow.stopwatch.running ? I18n.tr("Stop") : (rootWindow.stopwatch.elapsedMs > 0 ? I18n.tr("Resume") : I18n.tr("Start")))
-                                                        : "Reset"
+                                                        : I18n.tr("Reset")
                         color: swBtn.primary ? (rootWindow.stopwatch.running ? "#11111B" : rootWindow.themeOnAccent) : rootWindow.themeFg
                         font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                         font.pixelSize: rootWindow.fsBody

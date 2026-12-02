@@ -87,7 +87,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: (rootWindow.kbModeName(rootWindow.kbMode) !== "" ? I18n.tr("Current: ") + rootWindow.kbModeName(rootWindow.kbMode)
-                  : (rootWindow.kbMode >= 0 ? "Current mode ignores colors, pick another one" : "Pick an effect"))
+                  : (rootWindow.kbMode >= 0 ? I18n.tr("Current mode ignores colors, pick another one") : I18n.tr("Pick an effect")))
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall

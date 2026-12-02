@@ -1304,7 +1304,7 @@ Variants {
                     anchors.right: parent.right
                     anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    text: rootWindow.launcherMode === "calc" ? "Calc" : (rootWindow.launcherMode === "ddg" ? I18n.tr("Web") : (rootWindow.launcherMode === "dir" ? I18n.tr("Files") : (rootWindow.launcherMode === "cmd" ? I18n.tr("Cmd") : (rootWindow.launcherMode === "kill" ? I18n.tr("Kill") : (rootWindow.launcherQuery.charAt(0) === "\\" ? I18n.tr("Panel") : (rootWindow.launcherIsClip ? I18n.tr("Clip") : (rootWindow.launcherIsNavi ? I18n.tr("Music") : I18n.tr("Apps"))))))))
+                    text: rootWindow.launcherMode === "calc" ? I18n.tr("Calc") : (rootWindow.launcherMode === "ddg" ? I18n.tr("Web") : (rootWindow.launcherMode === "dir" ? I18n.tr("Files") : (rootWindow.launcherMode === "cmd" ? I18n.tr("Cmd") : (rootWindow.launcherMode === "kill" ? I18n.tr("Kill") : (rootWindow.launcherQuery.charAt(0) === "\\" ? I18n.tr("Panel") : (rootWindow.launcherIsClip ? I18n.tr("Clip") : (rootWindow.launcherIsNavi ? I18n.tr("Music") : I18n.tr("Apps"))))))))
                     color: rootWindow.themeMuted
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                     font.pixelSize: rootWindow.fsSmall
@@ -1526,7 +1526,7 @@ Variants {
                 visible: rootWindow.launcherMode === "kill"
                 Text {
                     property string n: islandLauncherInput.text.replace(/^kill\/\s*/i, "").trim()
-                    text: n !== "" ? "killall -9 " + n + I18n.tr("   (fallback: pkill -9)") : "kill/ <app name>   ->   killall -9, then pkill -9"
+                    text: n !== "" ? "killall -9 " + n + I18n.tr("   (fallback: pkill -9)") : I18n.tr("kill/ <app name>   ->   killall -9, then pkill -9")
                     color: "#F38BA8"
                     font.pixelSize: rootWindow.fsBody
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing

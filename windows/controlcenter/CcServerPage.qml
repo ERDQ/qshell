@@ -215,7 +215,7 @@ Row {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignRight
-                    text: (rootWindow.srvLoad >= 0 ? "load " + rootWindow.srvLoad + "%" : "load N/A")
+                    text: (rootWindow.srvLoad >= 0 ? I18n.tr("load") + " " + rootWindow.srvLoad + "%" : I18n.tr("load N/A"))
                     color: rootWindow.themeMuted
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                     font.pixelSize: rootWindow.fsSmall + 1
@@ -253,10 +253,10 @@ Row {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: updTitle.verticalCenter
-                text: rootWindow.updRunProc.running ? "updating..." : (rootWindow.srvUpdates === -1 ? "checking..."
-                      : (rootWindow.srvUpdates === -2 ? "no checkupdates"
-                      : (rootWindow.srvUpdates === -3 ? "check failed"
-                      : (rootWindow.srvUpdates === 0 ? "up to date" : rootWindow.srvUpdates + " pending"))))
+                text: rootWindow.updRunProc.running ? I18n.tr("updating...") : (rootWindow.srvUpdates === -1 ? I18n.tr("checking...")
+                      : (rootWindow.srvUpdates === -2 ? I18n.tr("no checkupdates")
+                      : (rootWindow.srvUpdates === -3 ? I18n.tr("check failed")
+                      : (rootWindow.srvUpdates === 0 ? I18n.tr("up to date") : rootWindow.srvUpdates + " " + I18n.tr("pending")))))
                 color: rootWindow.srvUpdates > 0 ? "#F9E2AF" : rootWindow.themeMuted
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsSmall + 1

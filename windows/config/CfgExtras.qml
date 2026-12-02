@@ -290,8 +290,8 @@ Row {
             readonly property string found: rootWindow.screenLock.lockFontResolve(rootWindow.screenLock.lockFont)
             readonly property var near: rootWindow.screenLock.lockFontMatches(rootWindow.screenLock.lockFont)
             text: found !== "" ? (I18n.tr("Installed: ") + found)
-                : ("Not installed - using " + rootWindow.screenLock.lockFontEffective() + " instead."
-                   + (near.length > 0 ? "  Did you mean: " + near.join(", ") : ""))
+                : (I18n.fmt("Not installed - using %1 instead.", rootWindow.screenLock.lockFontEffective())
+                   + (near.length > 0 ? "  " + I18n.tr("Did you mean: ") + near.join(", ") : ""))
             color: found !== "" ? rootWindow.themeMuted : rootWindow.themeAccent
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall

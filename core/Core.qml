@@ -910,9 +910,9 @@ CoreState {
 
     readonly property bool srvShowList: srvState === "up" && srvError === "" && srvContainers.length > 0
 
-    readonly property string srvRawDisplay: srvTarget.trim() === "" ? "Set the ssh target in Config > Connections (or \"local\")"
-        : (srvState === "down" ? "Server is offline"
-        : (srvError !== "" ? srvRaw : (srvPodmanOk ? "No containers" : "Checking...")))
+    readonly property string srvRawDisplay: srvTarget.trim() === "" ? I18n.tr("Set the ssh target in Config > Connections (or \"local\")")
+        : (srvState === "down" ? I18n.tr("Server is offline")
+        : (srvError !== "" ? srvRaw : (srvPodmanOk ? I18n.tr("No containers") : I18n.tr("Checking..."))))
 
     property var srvContainers: []
 
@@ -1328,7 +1328,7 @@ CoreState {
                 mprisTitle = title;
                 mprisArtist = p.length >= 3 ? p[2].trim() : "";
                 mprisArt = p.length >= 4 ? p[3].trim() : "";
-                currentTrackText = (title !== "") ? title : "No track playing";
+                currentTrackText = (title !== "") ? title : I18n.tr("No track playing");
             }
         }
     }

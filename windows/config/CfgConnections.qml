@@ -45,8 +45,8 @@ Column {
         width: 400
         wrapMode: Text.WordWrap
         text: rootWindow.serverMode
-              ? "On: the island plays from your Navidrome server, and the control center has the Navidrome and Server tabs."
-              : "Off: the island shows whatever your media player plays (playerctl). The Navidrome and Server tabs are hidden."
+              ? I18n.tr("On: the island plays from your Navidrome server, and the control center has the Navidrome and Server tabs.")
+              : I18n.tr("Off: the island shows whatever your media player plays (playerctl). The Navidrome and Server tabs are hidden.")
         color: rootWindow.themeMuted
         font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
         font.pixelSize: rootWindow.fsSmall

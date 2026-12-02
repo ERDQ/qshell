@@ -48,7 +48,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: (rootWindow.kbColorMode === 0 ? I18n.tr("Manual color")
-                  : (rootWindow.kbColorMode === 1 ? "Following the theme" : "Following the wallpaper") + "  \u00B7  pick a color to switch to manual")
+                  : (rootWindow.kbColorMode === 1 ? I18n.tr("Following the theme") : I18n.tr("Following the wallpaper")) + "  \u00B7  " + I18n.tr("pick a color to switch to manual"))
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
@@ -141,7 +141,7 @@ Item {
                 font.bold: true
             }
             Text {
-                text: "250 presets  \u00B7  sent to the keyboard as a HEX / RGB value"
+                text: I18n.tr("250 presets  ·  sent to the keyboard as a HEX / RGB value")
                 color: rootWindow.themeMuted
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsSmall

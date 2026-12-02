@@ -112,8 +112,8 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: self.phase === "failed" ? I18n.tr("fetch keeps stopping right after it starts")
-                    : self.phase === "installing" ? "Installing fetch ..."
-                    : self.installFailed ? "Could not install fetch" : "fetch is not installed"
+                    : self.phase === "installing" ? I18n.tr("Installing fetch ...")
+                    : self.installFailed ? I18n.tr("Could not install fetch") : I18n.tr("fetch is not installed")
                 color: rootWindow.themeAccent
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsBody
@@ -125,8 +125,8 @@ Item {
                 wrapMode: Text.WordWrap
                 visible: self.phase !== "installing"
                 text: self.phase === "failed"
-                    ? "It needs `script` (util-linux). Run it by hand to see the error: fetch --frames 5"
-                    : "This tab shows fetch (github.com/areofyl/fetch): your distro logo as a spinning 3D relief with live system info.\nArch: yay -S fetch-git      Or build it right here (needs git, make and gcc):"
+                    ? I18n.tr("It needs `script` (util-linux). Run it by hand to see the error: fetch --frames 5")
+                    : I18n.tr("This tab shows fetch (github.com/areofyl/fetch): your distro logo as a spinning 3D relief with live system info.\nArch: yay -S fetch-git      Or build it right here (needs git, make and gcc):")
                 color: rootWindow.themeFg
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsSmall

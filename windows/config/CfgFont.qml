@@ -47,7 +47,7 @@ Row {
             width: parent.width
             wrapMode: Text.Wrap
             text: rootWindow.fontFollowGtk ? I18n.tr("The font follows your GTK font setting: ") + rootWindow.uiFont
-                                           : "Own font (name of an installed font, then Enter). Using: " + rootWindow.uiFont
+                                           : I18n.tr("Own font (name of an installed font, then Enter). Using: ") + rootWindow.uiFont
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
@@ -83,7 +83,7 @@ Row {
             readonly property string found: rootWindow.screenLock.lockFontResolve(rootWindow.fontCustom)
             readonly property var near: rootWindow.screenLock.lockFontMatches(rootWindow.fontCustom)
             text: found !== "" ? (I18n.tr("Installed: ") + found)
-                : ("Not installed - using the GTK font instead." + (near.length > 0 ? "  Did you mean: " + near.join(", ") : ""))
+                : (I18n.tr("Not installed - using the GTK font instead.") + (near.length > 0 ? "  " + I18n.tr("Did you mean: ") + near.join(", ") : ""))
             color: found !== "" ? rootWindow.themeMuted : rootWindow.themeAccent
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall

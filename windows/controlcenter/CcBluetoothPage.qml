@@ -192,7 +192,7 @@ Item {
                     Text {
                         width: parent.width
                         text: btCell.busy ? (btCell.on ? I18n.tr("Disconnecting…") : I18n.tr("Connecting…"))
-                                          : (btCell.on ? "Connected" + (modelData.battery >= 0 ? "  ·  " + modelData.battery + "%" : "") : "Paired")
+                                          : (btCell.on ? I18n.tr("Connected") + (modelData.battery >= 0 ? "  ·  " + modelData.battery + "%" : "") : I18n.tr("Paired"))
                         elide: Text.ElideRight
                         color: btCell.on ? rootWindow.themeOnAccent : rootWindow.themeMuted
                         opacity: btCell.on ? 0.75 : 1.0

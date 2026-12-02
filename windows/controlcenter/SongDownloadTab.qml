@@ -215,7 +215,7 @@ Item {
             Behavior on color { ColorAnimation { duration: host.ui(120) } }
             Text {
                 anchors.centerIn: parent
-                text: tab.running ? I18n.tr("Downloading...") : "Download  \u2192  " + (tab.dl.folder === "" ? I18n.tr("Main folder") : tab.dl.folder)
+                text: tab.running ? I18n.tr("Downloading...") : I18n.tr("Download") + "  \u2192  " + (tab.dl.folder === "" ? I18n.tr("Main folder") : tab.dl.folder)
                 color: host.themeOnAccent
                 font.family: host.uiFont
                 font.pixelSize: host.fsBody

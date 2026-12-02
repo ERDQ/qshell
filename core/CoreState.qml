@@ -362,7 +362,7 @@ Scope {
 
     property string currentTimeText: "00:00"
 
-    property string currentTrackText: "No track playing"
+    property string currentTrackText: I18n.tr("No track playing")
 
     property string currentVolumeText: "%50"
 
@@ -1621,7 +1621,7 @@ Scope {
                 results.push({
                     kind: "wp_live",
                     key: "wp_live",
-                    name: "Live wallpapers",
+                    name: I18n.tr("Live wallpapers"),
                     sub: "Steam Workshop (431960)",
                     icon: "preferences-desktop-wallpaper",
                     entry: null,
@@ -1635,7 +1635,7 @@ Scope {
                 results.push({
                     kind: "wp_dir",
                     key: "wp_dir_downloads",
-                    name: "Wallpaper: Downloads",
+                    name: I18n.tr("Wallpaper: ") + "Downloads",
                     sub: "~/Downloads",
                     icon: "󰸉",
                     entry: null,
@@ -1651,7 +1651,7 @@ Scope {
                     results.push({
                         kind: "wp_dir",
                         key: "wp_dir_" + folderName,
-                        name: "Wallpaper: " + folderName,
+                        name: I18n.tr("Wallpaper: ") + folderName,
                         sub: "~/wallpapers/" + folderName,
                         icon: "󰸉",
                         entry: null,
@@ -1696,7 +1696,7 @@ Scope {
         if (q !== "") {
             // built-in Config app: type "config" in the launcher
             var cs = matchScore(q, "config", "shell-config", "settings configuration preferences appearance ayarlar");
-            if (cs >= 0) out.push({ kind: "config_app", key: "shell_config", name: "Config", sub: "Shell settings", icon: "preferences-system",
+            if (cs >= 0) out.push({ kind: "config_app", key: "shell_config", name: "Config", sub: I18n.tr("Shell settings"), icon: "preferences-system",
                                     entry: null, exec: "", rank: cs + 25 });
             for (var j = 0; j < appList.length; j++) {
                 var a = appList[j];
@@ -1747,19 +1747,19 @@ Scope {
         var info = function(key, name, sub) {
             return [{ kind: "navi_empty", key: key, name: name, sub: sub, icon: "audio-x-generic", entry: null, exec: "", rank: 0 }];
         };
-        if (!n) return info("navi_none", "Navidrome is not available", "Turn on Server mode and connect first");
+        if (!n) return info("navi_none", I18n.tr("Navidrome is not available"), I18n.tr("Turn on Server mode and connect first"));
         var q = naviQuery();
-        if (q === "") return info("navi_hint", "Search Navidrome", "Type the name of a song or an album");
-        if (n.searchFailedQuery === q) return info("navi_failed", "Search failed", "Check the Navidrome connection");
-        if (n.searchDoneQuery !== q) return info("navi_loading", "Loading\u2026", "Searching for \"" + q + "\"");
+        if (q === "") return info("navi_hint", I18n.tr("Search Navidrome"), I18n.tr("Type the name of a song or an album"));
+        if (n.searchFailedQuery === q) return info("navi_failed", I18n.tr("Search failed"), I18n.tr("Check the Navidrome connection"));
+        if (n.searchDoneQuery !== q) return info("navi_loading", I18n.tr("Loading…"), I18n.fmt("Searching for \"%1\"", q));
         var it = n.items, out = [];
         for (var i = 0; i < it.length && out.length < 40; i++) {
             var r = it[i], isAlb = r.kind === "album";
             out.push({ kind: isAlb ? "navi_album" : "navi_song", key: "navi_" + i, name: r.title,
-                       sub: (isAlb ? "Album" : "Song") + (r.sub ? "  \u00B7  " + r.sub : "") + "  \u00B7  Enter plays",
+                       sub: (isAlb ? I18n.tr("Album") : I18n.tr("Song")) + (r.sub ? "  \u00B7  " + r.sub : "") + "  \u00B7  " + I18n.tr("Enter plays"),
                        icon: isAlb ? "media-optical" : "audio-x-generic", idx: i, entry: null, exec: "", rank: 0 });
         }
-        if (out.length === 0) return info("navi_none_found", "No results", "Nothing found for \"" + q + "\"");
+        if (out.length === 0) return info("navi_none_found", I18n.tr("No results"), I18n.fmt("Nothing found for \"%1\"", q));
         return out;
     }
 
@@ -1778,14 +1778,14 @@ Scope {
             var lines = t.split("\n").length;
             out.push({ kind: "clip", key: "clip_" + i,
                        name: flat.length > 90 ? flat.substring(0, 90) + "\u2026" : flat,
-                       sub: (out.length === 0 && filter === "" ? "Latest  \u00B7  " : "") + t.length + " chars" + (lines > 1 ? "  \u00B7  " + lines + " lines" : "") + "  \u00B7  Enter copies",
+                       sub: (out.length === 0 && filter === "" ? I18n.tr("Latest") + "  \u00B7  " : "") + t.length + " " + I18n.tr("chars") + (lines > 1 ? "  \u00B7  " + lines + " " + I18n.tr("lines") : "") + "  \u00B7  " + I18n.tr("Enter copies"),
                        icon: "edit-paste", entry: null, exec: "", clipText: t, rank: 0 });
             if (out.length >= clipLauncherCount) break;
         }
         if (out.length === 0) {
             out.push({ kind: "clip_empty", key: "clip_empty",
-                       name: h.length === 0 ? "Clipboard history is empty" : "No matches",
-                       sub: h.length === 0 ? "Text you copy shows up here" : "Nothing in the history contains that",
+                       name: h.length === 0 ? I18n.tr("Clipboard history is empty") : I18n.tr("No matches"),
+                       sub: h.length === 0 ? I18n.tr("Text you copy shows up here") : I18n.tr("Nothing in the history contains that"),
                        icon: "edit-paste", entry: null, exec: "", rank: 0 });
         }
         return out;
@@ -1910,17 +1910,17 @@ Scope {
         var all = [];
         for (var i = 0; i < ccTabsShown.length; i++) {
             var t = ccTabsShown[i];
-            all.push({ name: t.label, sub: "Control Center", tab: t.id, subTab: "", ids: t.id, words: (t.id + " " + t.aliases).toLowerCase() });
+            all.push({ name: t.label, sub: I18n.tr("Control Center"), tab: t.id, subTab: "", ids: t.id, words: (t.id + " " + t.aliases).toLowerCase() });
         }
         // the Config window (its own app, no longer a control center tab)
-        all.push({ name: "Config", label: "Config", sub: "Settings app", tab: "config", subTab: "", ids: "config", words: "config configuration settings appearance look ayarlar" });
+        all.push({ name: "Config", label: "Config", sub: I18n.tr("Settings app"), tab: "config", subTab: "", ids: "config", words: "config configuration settings appearance look ayarlar" });
         for (var j = 0; j < cfgSubTabsShown.length; j++) {
             var u = cfgSubTabsShown[j];
-            all.push({ name: "Config \u203A " + u.label, label: u.label, sub: "Settings app \u203A " + u.label, tab: "config", subTab: u.id, ids: u.id, words: (u.id + " config configuration " + u.aliases).toLowerCase() });
+            all.push({ name: "Config \u203A " + u.label, label: u.label, sub: I18n.tr("Settings app") + " \u203A " + u.label, tab: "config", subTab: u.id, ids: u.id, words: (u.id + " config configuration " + u.aliases).toLowerCase() });
         }
         for (var n = 0; n < ndSubTabs.length; n++) {
             var nu = ndSubTabs[n];
-            all.push({ name: "Navidrome \u203A " + nu.label, label: nu.label, sub: "Control Center \u203A Navidrome", tab: "nd", subTab: nu.id, ids: nu.id, words: (nu.id + " navidrome " + nu.aliases).toLowerCase() });
+            all.push({ name: "Navidrome \u203A " + nu.label, label: nu.label, sub: I18n.tr("Control Center") + " \u203A Navidrome", tab: "nd", subTab: nu.id, ids: nu.id, words: (nu.id + " navidrome " + nu.aliases).toLowerCase() });
         }
         var out = [];
         for (var k = 0; k < all.length; k++) {

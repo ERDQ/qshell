@@ -673,8 +673,8 @@ QtObject {
                             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                             font.pixelSize: rootWindow.fsSmall
                             text: sysCard.kind === "cpu" ? (rootWindow.sysStats.cpuModel !== "" ? rootWindow.sysStats.cpuModel : I18n.tr("Processor"))
-                                : sysCard.kind === "ram" ? "System memory"
-                                : (rootWindow.sysStats.gpuModel !== "" ? rootWindow.sysStats.gpuModel : "Graphics card")
+                                : sysCard.kind === "ram" ? I18n.tr("System memory")
+                                : (rootWindow.sysStats.gpuModel !== "" ? rootWindow.sysStats.gpuModel : I18n.tr("Graphics card"))
                         }
 
                         // circular gauge

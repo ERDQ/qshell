@@ -156,7 +156,7 @@ Row {
                 Behavior on color { ColorAnimation { duration: rootWindow.ui(120) } }
                 Text {
                     anchors.centerIn: parent
-                    text: "\u25C0  Preview previous"
+                    text: "\u25C0  " + I18n.tr("Preview previous")
                     color: rootWindow.themeFg
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                     font.pixelSize: rootWindow.fsSmall
@@ -177,7 +177,7 @@ Row {
                 Behavior on color { ColorAnimation { duration: rootWindow.ui(120) } }
                 Text {
                     anchors.centerIn: parent
-                    text: "Preview next  \u25B6"
+                    text: I18n.tr("Preview next") + "  \u25B6"
                     color: rootWindow.themeFg
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                     font.pixelSize: rootWindow.fsSmall

@@ -61,9 +61,9 @@ Column {
         width: parent.width
         wrapMode: Text.WordWrap
         text: !rootWindow.wallpaper.mpvpaperChecked ? ""
-            : rootWindow.wallpaper.mpvpaperBroken ? "mpvpaper failed to start: the built-in player is used (pick it again to retry)."
-            : rootWindow.wallpaper.mpvpaperOk ? "mpvpaper found: " + (rootWindow.wallpaper.videoExternal ? "it plays your mp4 wallpapers (separate process, memory is freed when you switch)." : "not used right now (Built-in is selected).")
-            : "mpvpaper not found: the built-in player is used. Install mpvpaper (AUR: mpvpaper) to keep the shell small."
+            : rootWindow.wallpaper.mpvpaperBroken ? I18n.tr("mpvpaper failed to start: the built-in player is used (pick it again to retry).")
+            : rootWindow.wallpaper.mpvpaperOk ? I18n.tr("mpvpaper found: ") + (rootWindow.wallpaper.videoExternal ? I18n.tr("it plays your mp4 wallpapers (separate process, memory is freed when you switch).") : I18n.tr("not used right now (Built-in is selected)."))
+            : I18n.tr("mpvpaper not found: the built-in player is used. Install mpvpaper (AUR: mpvpaper) to keep the shell small.")
         color: rootWindow.themeMuted
         font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
         font.pixelSize: rootWindow.fsSmall - 1

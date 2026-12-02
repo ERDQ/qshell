@@ -58,7 +58,7 @@ Row {
                         Text {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
-                            text: modelData.t
+                            text: I18n.tr(modelData.t)
                             color: modeCard.sel ? rootWindow.themeOnAccent : rootWindow.themeFg
                             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                             font.pixelSize: rootWindow.fsBody
@@ -68,7 +68,7 @@ Row {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
-                            text: modelData.s
+                            text: I18n.tr(modelData.s)
                             color: modeCard.sel ? rootWindow.themeOnAccent : rootWindow.themeMuted
                             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                             font.pixelSize: rootWindow.fsSmall
@@ -116,7 +116,7 @@ Row {
                             width: parent.width - 12
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
-                            text: modelData.t
+                            text: I18n.tr(modelData.t)
                             color: kbAutoCard.sel ? rootWindow.themeOnAccent : rootWindow.themeFg
                             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                             font.pixelSize: rootWindow.fsSmall
@@ -140,8 +140,8 @@ Row {
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsSmall
                 text: rootWindow.wpColor === ""
-                      ? "No wallpaper color yet. Apply a wallpaper in the picker."
-                      : "Taken from the wallpaper you apply in the picker. Picking by hand turns it back to manual."
+                      ? I18n.tr("No wallpaper color yet. Apply a wallpaper in the picker.")
+                      : I18n.tr("Taken from the wallpaper you apply in the picker. Picking by hand turns it back to manual.")
             }
         }
         // <<< aula
