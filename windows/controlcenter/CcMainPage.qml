@@ -99,8 +99,8 @@ Row {
                     color: rootWindow.themeAltBg
                     clip: true
                     property bool isVol: modelData === "volume"
-                    property int val: isVol ? rootWindow.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
-                    property bool muted: isVol && rootWindow.volumeMuted
+                    property int val: isVol ? rootWindow.volume.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
+                    property bool muted: isVol && rootWindow.volume.volumeMuted
                     property real fillW: width * val / 100
 
                     Rectangle {
@@ -118,7 +118,7 @@ Row {
                         anchors.left: parent.left
                         anchors.leftMargin: 11
                         anchors.verticalCenter: parent.verticalCenter
-                        text: sliderRow.isVol ? rootWindow.volumeIcon() : "󰃠"
+                        text: sliderRow.isVol ? rootWindow.volume.volumeIcon() : "󰃠"
                         color: sliderRow.fillW > 34 ? rootWindow.themeOnAccent : rootWindow.themeAccent
                         font.pixelSize: 16
                         font.family: rootWindow.iconFont
@@ -140,7 +140,7 @@ Row {
                         width: 34
                         enabled: sliderRow.isVol
                         cursorShape: sliderRow.isVol ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: rootWindow.toggleMute()
+                        onClicked: rootWindow.volume.toggleMute()
                     }
                     MouseArea {
                         id: sliderMouse
@@ -153,20 +153,20 @@ Row {
                         preventStealing: true
                         property bool dragging: false
                         // keyboard: Left / Right change the value (windows/controlcenter/CcKeyboard.qml)
-                        function kbStep(d) { if (sliderRow.isVol) rootWindow.changeVolume(d); else rootWindow.backlight.changeBrightness(d); }
+                        function kbStep(d) { if (sliderRow.isVol) rootWindow.volume.changeVolume(d); else rootWindow.backlight.changeBrightness(d); }
 
                         function setFromPos(mx) {
                             var pct = (mx + 34) / sliderRow.width * 100;
-                            if (sliderRow.isVol) rootWindow.setVolume(pct);
+                            if (sliderRow.isVol) rootWindow.volume.setVolume(pct);
                             else rootWindow.backlight.setBrightness(pct);
                         }
-                        onPressed: (mouse) => { dragging = true; rootWindow.sliderDragging = true; setFromPos(mouse.x); }
+                        onPressed: (mouse) => { dragging = true; rootWindow.volume.sliderDragging = true; setFromPos(mouse.x); }
                         onPositionChanged: (mouse) => { if (dragging) setFromPos(mouse.x); }
-                        onReleased: { dragging = false; rootWindow.sliderDragging = false; }
-                        onCanceled: { dragging = false; rootWindow.sliderDragging = false; }
+                        onReleased: { dragging = false; rootWindow.volume.sliderDragging = false; }
+                        onCanceled: { dragging = false; rootWindow.volume.sliderDragging = false; }
                         onWheel: (wheel) => {
                             var d = wheel.angleDelta.y > 0 ? 5 : -5;
-                            if (sliderRow.isVol) rootWindow.changeVolume(d);
+                            if (sliderRow.isVol) rootWindow.volume.changeVolume(d);
                             else rootWindow.backlight.changeBrightness(d);
                         }
                     }

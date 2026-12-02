@@ -1042,11 +1042,11 @@ CoreState {
                     currentVolumeText = "%" + pct;
                     var vNow = Math.min(100, pct);
                     var mNow = raw.indexOf("[MUTED]") >= 0;
-                    var skip = rootWindow.sliderDragging || volumeApplyTimer.running || volumeSetProc.running;
+                    var skip = rootWindow.volume.sliderDragging || volume.volumeApplyTimer.running || volume.volumeSetProc.running;
                     if (!skip) {
-                        var changed = volInit && (vNow !== volumeValue || mNow !== volumeMuted);
-                        volumeValue = vNow;
-                        volumeMuted = mNow;
+                        var changed = volInit && (vNow !== volume.volumeValue || mNow !== volume.volumeMuted);
+                        volume.volumeValue = vNow;
+                        volume.volumeMuted = mNow;
                         if (changed) showOsdFor("volume");
                     }
                     volInit = true;
@@ -1061,7 +1061,7 @@ CoreState {
         command: ["bash", "-c", "pactl subscribe 2>/dev/null | grep --line-buffered -E \"on (sink|server)( |$)\""]
         stdout: SplitParser {
             onRead: (line) => {
-                volumeDebounce.restart();
+                volume.volumeDebounce.restart();
             }
         }
     }
@@ -1188,9 +1188,9 @@ CoreState {
                 else if (cmd === "TOGGLE_REC") { recorder.toggle(); }
                 else if (cmd === "LOCK" || cmd === "SCREENSAVER") { screenLock.lockStart(); }            // echo LOCK > $XDG_RUNTIME_DIR/qs-shell/fifo   (hypridle lock_cmd, keybind, ...)
                 else if (cmd === "UNLOCK") { screenLock.lockStop(); }
-                else if (cmd === "VOL_UP") { changeVolume(5); }
-                else if (cmd === "VOL_DOWN") { changeVolume(-5); }
-                else if (cmd === "VOL_MUTE") { toggleMute(); }
+                else if (cmd === "VOL_UP") { volume.changeVolume(5); }
+                else if (cmd === "VOL_DOWN") { volume.changeVolume(-5); }
+                else if (cmd === "VOL_MUTE") { volume.toggleMute(); }
                 else if (cmd === "BRIGHT_UP") { backlight.changeBrightness(5); }
                 else if (cmd === "BRIGHT_DOWN") { backlight.changeBrightness(-5); }
                 // (music commands: mediaFifo() above)

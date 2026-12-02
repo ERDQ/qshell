@@ -406,7 +406,7 @@ Variants {
                         }
                         onWheel: (wheel) => {
                             if (!rootWindow.launcherVisible && !rootWindow.ccVisible && !rootWindow.powerVisible)
-                                rootWindow.changeVolume(wheel.angleDelta.y > 0 ? 5 : -5);
+                                rootWindow.volume.changeVolume(wheel.angleDelta.y > 0 ? 5 : -5);
                         }
                     }
                 }
@@ -972,8 +972,8 @@ Variants {
         height: 44
         opacity: hub.islandBar.fxOp(hub.islandBar.pOsd, 0)
         visible: hub.islandBar.pOsd > 0
-        property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
-        property bool osdMuted: rootWindow.osdKind === "volume" && rootWindow.volumeMuted
+        property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volume.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
+        property bool osdMuted: rootWindow.osdKind === "volume" && rootWindow.volume.volumeMuted
 
         Text {
             id: osdIcon
@@ -981,7 +981,7 @@ Variants {
             anchors.left: parent.left
             anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: rootWindow.osdKind === "volume" ? rootWindow.volumeIcon() : "󰃠"
+            text: rootWindow.osdKind === "volume" ? rootWindow.volume.volumeIcon() : "󰃠"
             color: rootWindow.themeAccent
             font.family: rootWindow.iconFont
             font.pixelSize: 17
@@ -1087,8 +1087,8 @@ Variants {
 
         readonly property bool isToast: mode === "toast"
         readonly property var t: rootWindow.notifications.current
-        readonly property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
-        readonly property bool osdMuted: rootWindow.osdKind === "volume" && rootWindow.volumeMuted
+        readonly property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volume.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
+        readonly property bool osdMuted: rootWindow.osdKind === "volume" && rootWindow.volume.volumeMuted
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: hub.islandBar.y + hub.islandBar.height * hub.islandWindow.sc + Math.round(10 * hub.islandWindow.sc)
@@ -1194,7 +1194,7 @@ Variants {
                     anchors.left: parent.left
                     anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: rootWindow.osdKind === "volume" ? rootWindow.volumeIcon() : "\uDB80\uDCE0"
+                    text: rootWindow.osdKind === "volume" ? rootWindow.volume.volumeIcon() : "\uDB80\uDCE0"
                     color: rootWindow.themeAccent
                     font.family: rootWindow.iconFont
                     font.pixelSize: 17
