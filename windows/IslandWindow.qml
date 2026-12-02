@@ -1374,10 +1374,10 @@ Variants {
                         if (hub.islandBar.launcherTypingBlocked) return;
                         if (rootWindow.launcher.launcherIsNavi && rootWindow.launcher.naviFlush()) return;     // music: Enter right after typing searches first
                         if (rootWindow.launcherMode === "cmd") {
-                            rootWindow.runLauncherCmd(text.substring(1));
+                            rootWindow.commands.runLauncherCmd(text.substring(1));
                             rootWindow.launcherVisible = false;
                         } else if (rootWindow.launcherMode === "kill") {
-                            rootWindow.killApp(text.replace(/^kill\/\s*/i, ""));
+                            rootWindow.commands.killApp(text.replace(/^kill\/\s*/i, ""));
                             rootWindow.launcherVisible = false;
                         } else if (rootWindow.launcherMode === "app") {
                             var res = rootWindow.launcher.launcherResults;
