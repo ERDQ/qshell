@@ -138,8 +138,8 @@ Variants {
                 property bool showExpanded: rootWindow.islandExpandedByShortcut && rootWindow.expandReady
                 // Auto-hide mode: the island stays visible as long as no window comes close to it; it hides as soon as one
                 // reaches the island's zone (and still slides in on hover).
-                readonly property bool desktopEmpty: rootWindow.autoHideIsland && !rootWindow.islandHoverOnly && rootWindow.winCountsKnown
-                                                     && rootWindow.winCounts[islandWindow.modelData.name] === 0
+                readonly property bool desktopEmpty: rootWindow.autoHideIsland && !rootWindow.islandHoverOnly && rootWindow.winTrack.winCountsKnown
+                                                     && rootWindow.winTrack.winCounts[islandWindow.modelData.name] === 0
                 readonly property bool emptyOnly: desktopEmpty && !barHovered && !rootWindow.islandExpandedByShortcut && !rootWindow.anyPanel
                                                   && !rootWindow.panelHold && !rootWindow.transientHold && !rootWindow.transientWanted && !rootWindow.expandHold
                 // lockPillHidden: the pill is closed while the screen is locked; lockPillForce: it is open for the lock screen's clock
