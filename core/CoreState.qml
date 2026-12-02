@@ -1789,7 +1789,7 @@ Scope {
     onCcPageChanged: {
         if (ccPage === "font") scanFonts();
         if (ccPage === "anim") hyprAnim.reloadHyprAnim();
-        if (ccPage === "server") { pollServer(); checkUpdates(); }
+        if (ccPage === "server") { server.pollServer(); server.checkUpdates(); }
         if (ccPage === "bt") bluetooth.refresh();
         if (ccPage === "wifi") { wifi.passFor = ""; wifi.error = ""; wifi.refresh(true); }
         if (ccPage === "nd" && navidrome) navidrome.ensureLoaded();

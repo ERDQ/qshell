@@ -14,18 +14,18 @@ Scope {
     id: mod
     required property var host
 
-    Component.onCompleted: host.srvPrimed = false     // the first poll only sets the baseline (no notifications)
+    Component.onCompleted: host.server.srvPrimed = false     // the first poll only sets the baseline (no notifications)
 
     Process {
         id: srvProc
         command: ["bash", Data.script("server-status.sh")]
-        environment: ({ "SRV_TARGET": mod.host.srvTarget.trim(), "SRV_HOST": mod.host.srvHost })
+        environment: ({ "SRV_TARGET": mod.host.server.srvTarget.trim(), "SRV_HOST": mod.host.server.srvHost })
         stdout: StdioCollector { onStreamFinished: mod.handleSrvResult(this.text) }
     }
 
     function poll() {
-        if (host.srvTarget.trim() === "") {
-            host.srvState = "unknown"; host.srvPing = ""; host.srvError = ""; host.srvRaw = ""; host.srvContainers = []; host.srvPodmanOk = false;
+        if (host.server.srvTarget.trim() === "") {
+            host.server.srvState = "unknown"; host.server.srvPing = ""; host.server.srvError = ""; host.server.srvRaw = ""; host.server.srvContainers = []; host.server.srvPodmanOk = false;
             return;
         }
         if (!srvProc.running) srvProc.running = true;
@@ -103,27 +103,27 @@ Scope {
         var up = ping !== "down";
         if (up) {
             var tm = txt.match(/@@TEMP@@(\d+)/);
-            host.srvTemp = tm ? parseInt(tm[1]) : -1;
+            host.server.srvTemp = tm ? parseInt(tm[1]) : -1;
             var lm = txt.match(/@@LOAD@@([0-9.]+)/);
             var nm = txt.match(/@@NPROC@@(\d+)/);
             var nproc = nm ? Math.max(1, parseInt(nm[1])) : 1;
-            host.srvLoad = lm ? Math.min(100, Math.round(parseFloat(lm[1]) / nproc * 100)) : -1;
-        } else { host.srvTemp = -1; host.srvLoad = -1; }
-        var was = host.srvState;
-        host.srvState = up ? "up" : "down";
-        host.srvPing = (ping === "local" || ping === "ok" || ping === "down") ? "" : ping;
-        host.srvRaw = up ? raw : "";
+            host.server.srvLoad = lm ? Math.min(100, Math.round(parseFloat(lm[1]) / nproc * 100)) : -1;
+        } else { host.server.srvTemp = -1; host.server.srvLoad = -1; }
+        var was = host.server.srvState;
+        host.server.srvState = up ? "up" : "down";
+        host.server.srvPing = (ping === "local" || ping === "ok" || ping === "down") ? "" : ping;
+        host.server.srvRaw = up ? raw : "";
 
-        if (host.srvPrimed) {
-            if (was === "up" && !up) host.pushNotification("Server", "Server isn't responding", host.srvTarget.trim() + " did not answer the last check", true);
-            else if (was === "down" && up) host.pushNotification("Server", "Server is back", host.srvTarget.trim() + " is answering again", false);
+        if (host.server.srvPrimed) {
+            if (was === "up" && !up) host.pushNotification("Server", "Server isn't responding", host.server.srvTarget.trim() + " did not answer the last check", true);
+            else if (was === "down" && up) host.pushNotification("Server", "Server is back", host.server.srvTarget.trim() + " is answering again", false);
         }
 
         if (up && rc === 0) {
-            var fell = srvTrackDown(items, host.srvPrimed && host.srvPodmanOk);
-            host.srvContainers = items;
-            host.srvPodmanOk = true;
-            host.srvError = "";
+            var fell = srvTrackDown(items, host.server.srvPrimed && host.server.srvPodmanOk);
+            host.server.srvContainers = items;
+            host.server.srvPodmanOk = true;
+            host.server.srvError = "";
             if (fell.length > 0) {
                 var names = fell.map(function(c) { return c.name; }).join(", ");
                 var msg = names + (fell.length > 1 ? " are down" : " is down");
@@ -131,18 +131,18 @@ Scope {
                 host.pushNotification("Podman", fell.length > 1 ? "Containers down" : "Container down", msg, true);
             }
         } else if (up) {
-            host.srvError = raw !== "" ? raw.split("\n")[0] : "podman is not reachable";   // old list stays as the baseline
+            host.server.srvError = raw !== "" ? raw.split("\n")[0] : "podman is not reachable";   // old list stays as the baseline
         } else {
-            host.srvError = "";
+            host.server.srvError = "";
         }
-        host.srvPrimed = true;
+        host.server.srvPrimed = true;
     }
 
     // Background watcher: `podman ps` every 4 s while the Server tab is open, every 20 s otherwise
     Timer {
         interval: (mod.host.ccVisible && mod.host.ccPage === "server") ? 4000 : 20000
         repeat: true
-        running: mod.host.settingsLoaded && mod.host.srvTarget.trim() !== ""
+        running: mod.host.settingsLoaded && mod.host.server.srvTarget.trim() !== ""
         triggeredOnStart: true
         onTriggered: mod.poll()
     }

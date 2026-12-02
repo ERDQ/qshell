@@ -22,14 +22,16 @@ Scope {
     signal loaded()
 
     function entry(key, save, load) { return { key: key, save: save, load: load }; }
-    function flag(key, prop) { return entry(key, function() { return host[prop] ? "1" : "0"; }, function(v) { host[prop] = (v === "1"); }); }
-    function flagOn(key, prop) { return entry(key, function() { return host[prop] ? "1" : "0"; }, function(v) { host[prop] = (v !== "0"); }); }
+    // a property name may point into a service: "server.srvTarget" = host.server.srvTarget
+    function at(prop) { var i = prop.indexOf("."); return i < 0 ? { o: host, n: prop } : { o: host[prop.slice(0, i)], n: prop.slice(i + 1) }; }
+    function flag(key, prop) { return entry(key, function() { return at(prop).o[at(prop).n] ? "1" : "0"; }, function(v) { at(prop).o[at(prop).n] = (v === "1"); }); }
+    function flagOn(key, prop) { return entry(key, function() { return at(prop).o[at(prop).n] ? "1" : "0"; }, function(v) { at(prop).o[at(prop).n] = (v !== "0"); }); }
     function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
-    function int_(key, prop, min, max, def) { return entry(key, function() { return host[prop]; }, function(v) { host[prop] = clamp(parseInt(v) || def, min, max); }); }
-    function intz(key, prop, min, max, def) { return entry(key, function() { return host[prop]; }, function(v) { host[prop] = clamp(isNaN(parseInt(v)) ? def : parseInt(v), min, max); }); }
-    function text(key, prop) { return entry(key, function() { return String(host[prop]).replace(/[\r\n]/g, ""); }, function(v) { host[prop] = v; }); }
-    function check(key, prop, ok) { return entry(key, function() { return host[prop]; }, function(v) { if (ok(v)) host[prop] = v; }); }
-    function color(key, prop) { return entry(key, function() { return host[prop]; }, function(v) { if (/^#[0-9A-Fa-f]{6}$/.test(v)) host[prop] = v.toLowerCase(); }); }
+    function int_(key, prop, min, max, def) { return entry(key, function() { return at(prop).o[at(prop).n]; }, function(v) { at(prop).o[at(prop).n] = clamp(parseInt(v) || def, min, max); }); }
+    function intz(key, prop, min, max, def) { return entry(key, function() { return at(prop).o[at(prop).n]; }, function(v) { at(prop).o[at(prop).n] = clamp(isNaN(parseInt(v)) ? def : parseInt(v), min, max); }); }
+    function text(key, prop) { return entry(key, function() { return String(at(prop).o[at(prop).n]).replace(/[\r\n]/g, ""); }, function(v) { at(prop).o[at(prop).n] = v; }); }
+    function check(key, prop, ok) { return entry(key, function() { return at(prop).o[at(prop).n]; }, function(v) { if (ok(v)) at(prop).o[at(prop).n] = v; }); }
+    function color(key, prop) { return entry(key, function() { return at(prop).o[at(prop).n]; }, function(v) { if (/^#[0-9A-Fa-f]{6}$/.test(v)) at(prop).o[at(prop).n] = v.toLowerCase(); }); }
 
     readonly property var table: [
         color("bg", "bgHex"),
@@ -71,7 +73,7 @@ Scope {
         entry("theme", function() { return host.themeName; }, function(v) { host.themeName = v; }),
         entry("widgets", function() { return host.widgetsToString(); }, function(v) { host.widgetsFromString(v); }),
         entry("hiddenw", function() { return host.hiddenToString(); }, function(v) { host.hiddenFromString(v); }),
-        text("srvtarget", "srvTarget"),
+        text("srvtarget", "server.srvTarget"),
         int_("pillw", "pillWidth", 60, 260, 100),
         int_("pillh", "pillHeight", 26, 64, 34),
         int_("trackms", "trackAnimMs", 150, 1200, 420),
