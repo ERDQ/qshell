@@ -143,7 +143,7 @@ Scope {
 
     onThemeAccentChanged: {
         borderDebounce.restart();
-        kittyDebounce.restart();
+        kitty.kittyDebounce.restart();
     }
 
     property color themeBorder: Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, 0.3)
@@ -376,8 +376,6 @@ Scope {
     // #####################################################################
     // ids of objects in this file that other files refer to by name
     property alias borderDebounce: borderDebounce
-    property alias kittyDebounce: kittyDebounce
-    property alias kittyThemeProc: kittyThemeProc
     property alias borderProc: borderProc
     property alias borderRestoreProc: borderRestoreProc
 
@@ -387,39 +385,8 @@ Scope {
     //       is capped (kittyMaxLum) so the terminal never looks lighter than the dark island / wallpaper around it.
     //       Triggered (debounced) by onThemeAccentChanged at the top.
     // =====================================================================
-    // How much of the accent's brightness the kitty background keeps (100 = the accent itself, lower = darker)
-    property int kittyDimPct: 60
-
-    // Highest brightness (0-255, perceived luma) the kitty background may have; very bright accents (white, yellow) are pulled down to it
-    property int kittyMaxLum: 110
-
-    property string kittyLastKey: ""
-
-    // themeAccent animates for 600 ms (it changes every frame): wait until it has settled, then send once
-    Timer { id: kittyDebounce; interval: 350; repeat: false; onTriggered: rootWindow.syncKittyColors() }
-
-    function syncKittyColors() {
-        var hex = themeAccent.toString();
-        var key = hex + "|" + kittyDimPct + "|" + kittyMaxLum;
-        if (key === kittyLastKey) return;                 // nothing new to send
-        if (kittyThemeProc.running) { kittyThemeProc.again = true; return; }
-        kittyLastKey = key;
-        kittyThemeProc.hexColor = hex;
-        kittyThemeProc.running = true;
-    }
-
-    onKittyDimPctChanged: kittyDebounce.restart()
-
-    onKittyMaxLumChanged: kittyDebounce.restart()
-
-    Process {
-        id: kittyThemeProc
-        property string hexColor: ""
-        property bool again: false
-        command: ["bash", Data.script("kitty-colors.sh")]
-        environment: ({"HEX_COLOR": hexColor, "DIM": String(rootWindow.kittyDimPct), "MAXLUM": String(rootWindow.kittyMaxLum)})
-        onRunningChanged: { if (!running && again) { again = false; rootWindow.syncKittyColors(); } }
-    }
+    readonly property alias kitty: kittyService
+    KittyService { id: kittyService; host: rootWindow }
 
     // >>> aula
     // =====================================================================
