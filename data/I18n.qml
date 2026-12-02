@@ -421,6 +421,18 @@ Singleton {
         "Panel": "Panel",
         "MATUGEN": "MATUGEN",
         "BLUETOOTH": "BLUETOOTH",
-        "\nImages are drawn by awww. Shows jpg, png, webp, bmp and mp4 of that folder. Pick another folder (or ~/Downloads) with w/ in the launcher. Steam workshop: w/live\nWorkshop items are applied by the wallpaper app; gif previews are only shown here": "\nResimleri awww çizer. O klasördeki jpg, png, webp, bmp ve mp4 dosyaları gösterilir. Başlatıcıda w/ ile başka bir klasör (veya ~/Downloads) seçin. Steam atölyesi: w/live\nAtölye öğelerini duvar kağıdı uygulaması uygular; gif önizlemeleri yalnızca burada görünür"
+        "\nImages are drawn by awww. Shows jpg, png, webp, bmp and mp4 of that folder. Pick another folder (or ~/Downloads) with w/ in the launcher. Steam workshop: w/live\nWorkshop items are applied by the wallpaper app; gif previews are only shown here": "\nResimleri awww çizer. O klasördeki jpg, png, webp, bmp ve mp4 dosyaları gösterilir. Başlatıcıda w/ ile başka bir klasör (veya ~/Downloads) seçin. Steam atölyesi: w/live\nAtölye öğelerini duvar kağıdı uygulaması uygular; gif önizlemeleri yalnızca burada görünür",
+        "Missing programs": "Eksik programlar",
+        "media keys and track info": "medya tuşları ve şarkı bilgisi",
+        "volume": "ses düzeyi",
+        "volume events": "ses değişimi bildirimi",
+        "screen brightness": "ekran parlaklığı",
+        "notifications from scripts": "betik bildirimleri",
+        "clipboard": "pano",
+        "web search": "web araması",
+        "weather and downloads": "hava durumu ve indirmeler",
+        "colors from the wallpaper": "duvar kağıdından renkler",
+        "wallpapers": "duvar kağıtları",
+        "Wi-Fi": "Wi-Fi"
     })
 }

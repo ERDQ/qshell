@@ -22,6 +22,7 @@ Column {
     width: 420
     spacing: 14
     visible: rootWindow.cfgSub === "general"
+    onVisibleChanged: if (visible) rootWindow.deps.check()
 
     // ---------------- language ----------------
     Text {
@@ -99,6 +100,25 @@ Column {
         wrapMode: Text.WordWrap
         text: I18n.tr("The Wi-Fi and Bluetooth tiles on the General tab stay either way: these switches only add or remove the full tabs.")
         color: rootWindow.themeMuted
+        font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
+        font.pixelSize: rootWindow.fsSmall
+    }
+
+    // ---------------- missing programs (shown only when something is missing) ----------------
+    Text {
+        visible: rootWindow.deps.missing.length > 0
+        text: I18n.tr("Missing programs")
+        color: "#F9E2AF"
+        font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
+        font.pixelSize: rootWindow.fsBody
+        font.bold: true
+    }
+    Text {
+        visible: rootWindow.deps.missing.length > 0
+        width: parent.width
+        wrapMode: Text.WordWrap
+        text: rootWindow.deps.summary
+        color: rootWindow.themeFg
         font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
         font.pixelSize: rootWindow.fsSmall
     }

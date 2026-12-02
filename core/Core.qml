@@ -1881,6 +1881,10 @@ CoreState {
     LockService { id: lockService; host: rootWindow }
     FetchService { id: fetchService; host: rootWindow }
 
+    // ---- Missing program warnings: services/DepsService.qml ----
+    readonly property alias deps: depsService
+    DepsService { id: depsService; host: rootWindow }
+
     // The control center item (a MouseArea) that has the KEYBOARD focus, or null (set by windows/controlcenter/CcKeyboard.qml; the tabs use it to draw a ring)
     property var ccFocusItem: null
 
