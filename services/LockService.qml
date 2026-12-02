@@ -15,7 +15,7 @@ Scope {
     // =====================================================================
     //  [38] LOCK SCREEN
     //       Replaces hyprlock. After lockMinutes without input (or on "Lock" in the power menu / control center, or
-    //       `echo LOCK > /tmp/qs_fifo`) the shell jumps to an empty workspace and covers every screen with Overlays.qml > LockScreen.
+    //       `echo LOCK > $XDG_RUNTIME_DIR/qs-shell/fifo`) the shell jumps to an empty workspace and covers every screen with Overlays.qml > LockScreen.
     //       There is no password: a click, a tap or any key opens it again, and the workspace you came from comes back.
     // =====================================================================
     property bool lockEnabled: true          // lock automatically when idle
@@ -130,14 +130,14 @@ Scope {
     Timer { id: lockMediaRetry; interval: 30000; repeat: false; onTriggered: mod.lockIdleCheck() }
 
     // Own FIFO for the lock screen. It is the ONLY one that is read while the lock screen is up:
-    //     echo LOCK   > /tmp/qs_lock_fifo      lock (and unlock again when it is already locked: one key does both)
-    //     echo UNLOCK > /tmp/qs_lock_fifo      unlock
-    //     echo TOGGLE > /tmp/qs_lock_fifo      lock / unlock
-    //     echo MEDIA_PAUSE > /tmp/qs_lock_fifo  (also MEDIA_PLAY, MEDIA_TOGGLE, MEDIA_STOP, MEDIA_NEXT, MEDIA_PREV: music keys while locked)
+    //     echo LOCK   > $XDG_RUNTIME_DIR/qs-shell/lock_fifo      lock (and unlock again when it is already locked: one key does both)
+    //     echo UNLOCK > $XDG_RUNTIME_DIR/qs-shell/lock_fifo      unlock
+    //     echo TOGGLE > $XDG_RUNTIME_DIR/qs-shell/lock_fifo      lock / unlock
+    //     echo MEDIA_PAUSE > $XDG_RUNTIME_DIR/qs-shell/lock_fifo  (also MEDIA_PLAY, MEDIA_TOGGLE, MEDIA_STOP, MEDIA_NEXT, MEDIA_PREV: music keys while locked)
     Process {
         id: lockFifoProc
         running: true
-        command: ["bash", "-c", "rm -f /tmp/qs_lock_fifo; mkfifo /tmp/qs_lock_fifo; stdbuf -oL tail -f /tmp/qs_lock_fifo"]
+        command: ["bash", Quickshell.shellPath("scripts/qs-fifo.sh"), "lock_fifo", "/tmp/qs_lock_fifo"]
         stdout: SplitParser {
             onRead: (line) => {
                 var cmd = line.trim().toUpperCase();

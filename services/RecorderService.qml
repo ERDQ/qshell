@@ -12,7 +12,7 @@ Scope {
     required property var host
 
     // ---- Screen recorder (gpu-screen-recorder, same command as the `kayit` alias) ----
-    // Button in the control center (General tab), or:  echo TOGGLE_REC > /tmp/qs_fifo
+    // Button in the control center (General tab), or:  echo TOGGLE_REC > $XDG_RUNTIME_DIR/qs-shell/fifo
     // Start = detached script (survives a Quickshell reload); Stop = SIGINT so the mp4 is finalized.
     // When the recorder exits the script copies the file to the clipboard as a uri-list and notifies.
     property string args: "-w screen -f 180 -a default_output"

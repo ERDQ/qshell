@@ -342,7 +342,7 @@ Row {
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
-            text: I18n.tr("This is a screensaver, not a security lock: there is no password, a click, a tap or any key closes it. Apps that keep the screen awake and playing media (not the Navidrome music client) hold it back. Also: Power menu > Screensaver, or  echo LOCK > /tmp/qs_lock_fifo  (LOCK / UNLOCK / TOGGLE; SCREENSAVER works as an alias; it is the only FIFO that is read while it runs).")
+            text: I18n.tr("This is a screensaver, not a security lock: there is no password, a click, a tap or any key closes it. Apps that keep the screen awake and playing media (not the Navidrome music client) hold it back. Also: Power menu > Screensaver, or  echo LOCK > $XDG_RUNTIME_DIR/qs-shell/lock_fifo  (LOCK / UNLOCK / TOGGLE; SCREENSAVER works as an alias; it is the only FIFO that is read while it runs).")
         }
 
         Item { width: 340; height: 6 }

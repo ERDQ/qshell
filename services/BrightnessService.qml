@@ -57,14 +57,15 @@ Scope {
 
     function applyBrightness(v) {
         v = Math.round(v);
-        // Errors are written to /tmp/qs_brightness.log so a failure can be diagnosed
+        // Errors are written to $XDG_RUNTIME_DIR/qs-shell/brightness.log so a failure can be diagnosed
+        var log = "\"${XDG_RUNTIME_DIR:-$HOME/.cache}/qs-shell/brightness.log\"";
         if (hasBacklight) {
-            brightnessSetProc.cmd = "brightnessctl -c backlight set " + v + "% >/tmp/qs_brightness.log 2>&1";
+            brightnessSetProc.cmd = "brightnessctl -c backlight set " + v + "% >" + log + " 2>&1";
         } else {
             // if hyprsunset isn't running, start it first and give it time to open its socket, then set gamma
             brightnessSetProc.cmd =
-                "if ! pgrep -x hyprsunset >/dev/null; then setsid hyprsunset >/tmp/qs_brightness.log 2>&1 </dev/null & sleep 1; fi; " +
-                "hyprctl hyprsunset gamma " + v + " >>/tmp/qs_brightness.log 2>&1";
+                "if ! pgrep -x hyprsunset >/dev/null; then setsid hyprsunset >" + log + " 2>&1 </dev/null & sleep 1; fi; " +
+                "hyprctl hyprsunset gamma " + v + " >>" + log + " 2>&1";
         }
         Qt.callLater(function() { brightnessSetProc.running = true; });
     }

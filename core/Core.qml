@@ -1146,18 +1146,6 @@ CoreState {
         }
     }
 
-    Process {
-        id: pipeWatcherProc
-        running: true
-        command: ["bash", "-c", "tail -f /tmp/quickshell_pipe 2>/dev/null"]
-        stdout: SplitParser {
-            onRead: (line) => {
-                console.log("Trigger received over pipe, refreshing list...")
-                appListProc.running = true
-            }
-        }
-    }
-
     // ---- Wallpaper backend: services/WallpaperService.qml ----
     readonly property alias wallpaper: wallpaperService
     WallpaperService { id: wallpaperService; host: rootWindow }
@@ -1312,7 +1300,7 @@ CoreState {
         if (dir > 0) n.nextAlbum(); else n.prevAlbum();
     }
 
-    // Music commands for the FIFOs (/tmp/qs_fifo and, while the screen is locked, /tmp/qs_lock_fifo):
+    // Music commands for the FIFOs ($XDG_RUNTIME_DIR/qs-shell/fifo and, while the screen is locked, $XDG_RUNTIME_DIR/qs-shell/lock_fifo):
     //     MEDIA_PAUSE    pause the song (the built-in Navidrome player AND every other MPRIS player)
     //     MEDIA_PLAY     play again (the Navidrome player when it has a song, else the player that playerctl finds)
     //     MEDIA_TOGGLE   playing -> pause, paused -> play (aliases: MEDIA_PLAYPAUSE, PLAYPAUSE, PLAY_PAUSE, MEDIA)
@@ -1345,14 +1333,14 @@ CoreState {
     Process {
         id: commandListenerProc
         running: true
-        command: ["bash", "-c", "rm -f /tmp/qs_fifo; mkfifo /tmp/qs_fifo; stdbuf -oL tail -f /tmp/qs_fifo"]
+        command: ["bash", Quickshell.shellPath("scripts/qs-fifo.sh"), "fifo", "/tmp/qs_fifo"]
         stdout: SplitParser {
             onRead: (line) => {
                 var cmd = line.trim();
                 // music keys work everywhere, also while the screen is locked
                 if (mediaFifo(cmd)) return;
                 // lock screen up (or about to come up): every command is dropped, except LOCK: the same command that locked unlocks again
-                // (a keybind on "echo LOCK > /tmp/qs_fifo" works as a toggle). The lock screen also has its own FIFO: /tmp/qs_lock_fifo
+                // (a keybind on "echo LOCK > $XDG_RUNTIME_DIR/qs-shell/fifo" works as a toggle). The lock screen also has its own FIFO: $XDG_RUNTIME_DIR/qs-shell/lock_fifo
                 if (screenLock.lockBlocksInput) { if ((cmd === "LOCK" || cmd === "SCREENSAVER") && screenLock.lockActive) screenLock.lockStop(); return; }
                 if (fullscreenActive && (cmd === "TOGGLE_LAUNCHER" || cmd === "TOGGLE_CC" || cmd === "TOGGLE_POWER" || cmd === "TOGGLE_WP" || cmd === "TOGGLE_ISLAND" || cmd === "TOGGLE_NAVI_SEARCH")) return;
                 if (cmd === "TOGGLE_LAUNCHER" || cmd === "TOGGLE_CC" || cmd === "TOGGLE_POWER" || cmd === "TOGGLE_WP") clipVisible = false;
@@ -1390,7 +1378,7 @@ CoreState {
                     }
                 }
                 else if (cmd === "TOGGLE_NAVI_SEARCH") {
-                    // echo TOGGLE_NAVI_SEARCH > /tmp/qs_fifo : the launcher in the pill opens in music mode ("m/" is typed for you).
+                    // echo TOGGLE_NAVI_SEARCH > $XDG_RUNTIME_DIR/qs-shell/fifo : the launcher in the pill opens in music mode ("m/" is typed for you).
                     // The same command again closes it.
                     if (navidrome) {
                         if (launcherVisible && launcherIsNavi) launcherVisible = false;
@@ -1405,10 +1393,10 @@ CoreState {
                         }
                     }
                 }
-                else if (cmd === "MEM_TRIM") { if (typeof gc === "function") gc(); }   // echo MEM_TRIM > /tmp/qs_fifo : free unused JS memory now
+                else if (cmd === "MEM_TRIM") { if (typeof gc === "function") gc(); }   // echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo : free unused JS memory now
                 else if (cmd === "ISLAND_MODE") { cycleIslandMode(); }          // Fixed -> Auto-hide -> Hidden -> Fixed
                 else if (cmd === "TOGGLE_REC") { recorder.toggle(); }
-                else if (cmd === "LOCK" || cmd === "SCREENSAVER") { screenLock.lockStart(); }            // echo LOCK > /tmp/qs_fifo   (hypridle lock_cmd, keybind, ...)
+                else if (cmd === "LOCK" || cmd === "SCREENSAVER") { screenLock.lockStart(); }            // echo LOCK > $XDG_RUNTIME_DIR/qs-shell/fifo   (hypridle lock_cmd, keybind, ...)
                 else if (cmd === "UNLOCK") { screenLock.lockStop(); }
                 else if (cmd === "VOL_UP") { changeVolume(5); }
                 else if (cmd === "VOL_DOWN") { changeVolume(-5); }
@@ -1433,9 +1421,9 @@ CoreState {
 
     // ---- Clipboard history ----
     // `wl-paste --watch` collects every text copy (RAM only, newest first, last clipMax items).
-    // Own FIFO, separate from /tmp/qs_fifo:
-    //     echo TOGGLE_CLIP > /tmp/qs_clip_fifo      open / close the picker
-    //     echo CLEAR_CLIP  > /tmp/qs_clip_fifo      wipe the history
+    // Own FIFO, separate from $XDG_RUNTIME_DIR/qs-shell/fifo:
+    //     echo TOGGLE_CLIP > $XDG_RUNTIME_DIR/qs-shell/clip_fifo      open / close the picker
+    //     echo CLEAR_CLIP  > $XDG_RUNTIME_DIR/qs-shell/clip_fifo      wipe the history
     property var clipHistory: []
 
     property bool clipVisible: false
@@ -1501,7 +1489,7 @@ CoreState {
     Process {
         id: clipFifoProc
         running: true
-        command: ["bash", "-c", "rm -f /tmp/qs_clip_fifo; mkfifo /tmp/qs_clip_fifo; stdbuf -oL tail -f /tmp/qs_clip_fifo"]
+        command: ["bash", Quickshell.shellPath("scripts/qs-fifo.sh"), "clip_fifo", "/tmp/qs_clip_fifo"]
         stdout: SplitParser {
             onRead: (line) => {
                 var cmd = line.trim();
@@ -1829,7 +1817,7 @@ CoreState {
     // #    Qt frees JS garbage lazily, so after a long session (lots of browsing, hours of music) the shell keeps hundreds of MB it no longer uses.
     // #    This runs the garbage collector a few seconds after a panel (launcher, control center,
     // #    config ...) closes, which is when the big lists and pages have just been dropped (no repeating timer: nothing runs while the shell is idle).
-    // #    `echo MEM_TRIM > /tmp/qs_fifo` does it on demand.
+    // #    `echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo` does it on demand.
     // #####################################################################
     function memTrim() {
         if (anyMenuVisible || configVisible || wallpaperPickerVisible || screenLock.lockActive || screenLock.lockUiUp) return;

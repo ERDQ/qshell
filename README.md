@@ -74,7 +74,7 @@ The Config sidebar groups the tabs (Appearance, Shell, System, Hardware) and has
 - **Wi-Fi and Bluetooth tabs** (Config > General): optional tabs in the control center. Bluetooth is on by default, Wi-Fi is off. Wi-Fi uses `nmcli`: scan, connect,
   password prompt for new secured networks, right click = forget a saved network.
 - **Memory after long sessions:** Qt frees memory lazily and glibc keeps freed memory around, so the shell can grow after hours of music / browsing. The shell runs the garbage collector
-  while nothing is open (`Core.qml`, "memory housekeeping": a few seconds after a panel closes, or on demand with `echo MEM_TRIM > /tmp/qs_fifo`). If it still grows, start it with glibc's allocator limited: `MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 quickshell`
+  while nothing is open (`Core.qml`, "memory housekeeping": a few seconds after a panel closes, or on demand with `echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo`). If it still grows, start it with glibc's allocator limited: `MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 quickshell`
   (in Hyprland: `exec-once = env MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 quickshell`).
 - **fetch shading** (Config > Extras): one choice for how fetch shades the 3D logo in the control center, the screensaver and the desktop widget: Default (fetch's own config), ASCII, Blocks (2x2)
   or Sextants (2x3). Needs a fetch version with `--shading-mode` (the shell checks); Sextants also need a font with the "Symbols for Legacy Computing" glyphs.
@@ -114,13 +114,16 @@ needs a udev rule (`./install.sh --aula`, needs sudo; `--no-aula` installs the c
 
 ## Keybinds through FIFOs
 
+The FIFOs are in `$XDG_RUNTIME_DIR/qs-shell/` (readable and writable only by you). The old paths `/tmp/qs_fifo`, `/tmp/qs_lock_fifo` and
+`/tmp/qs_clip_fifo` still work: they are links to the new ones.
+
 ```
-echo MEDIA_TOGGLE > /tmp/qs_fifo        # play / pause  (also MEDIA_PAUSE, MEDIA_PLAY, MEDIA_STOP, MEDIA_NEXT, MEDIA_PREV)
-echo TOGGLE > /tmp/qs_lock_fifo         # screensaver on / off (LOCK, UNLOCK and SCREENSAVER work too; the music commands work here while it runs)
-echo MEDIA_NEXT_ALBUM > /tmp/qs_fifo    # next album (also MEDIA_PREV_ALBUM; built-in Navidrome player only)
-echo ISLAND_MODE > /tmp/qs_fifo         # pill mode, one press = next mode: Fixed -> Auto-hide -> Hidden (hover) -> Fixed
-echo TOGGLE_NAVI_SEARCH > /tmp/qs_fifo  # music search in the pill (launcher with "m/" typed): results while you type, Enter plays, same command again closes
-echo MEM_TRIM > /tmp/qs_fifo            # free unused JS memory now (the shell also does this a few seconds after a panel closes)
+echo MEDIA_TOGGLE > $XDG_RUNTIME_DIR/qs-shell/fifo        # play / pause  (also MEDIA_PAUSE, MEDIA_PLAY, MEDIA_STOP, MEDIA_NEXT, MEDIA_PREV)
+echo TOGGLE > $XDG_RUNTIME_DIR/qs-shell/lock_fifo         # screensaver on / off (LOCK, UNLOCK and SCREENSAVER work too; the music commands work here while it runs)
+echo MEDIA_NEXT_ALBUM > $XDG_RUNTIME_DIR/qs-shell/fifo    # next album (also MEDIA_PREV_ALBUM; built-in Navidrome player only)
+echo ISLAND_MODE > $XDG_RUNTIME_DIR/qs-shell/fifo         # pill mode, one press = next mode: Fixed -> Auto-hide -> Hidden (hover) -> Fixed
+echo TOGGLE_NAVI_SEARCH > $XDG_RUNTIME_DIR/qs-shell/fifo  # music search in the pill (launcher with "m/" typed): results while you type, Enter plays, same command again closes
+echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo            # free unused JS memory now (the shell also does this a few seconds after a panel closes)
 ```
 
 ## Long command notifications (optional)

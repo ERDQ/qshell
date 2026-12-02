@@ -279,7 +279,7 @@ install_fetch() {
 }
 
 # ------------------------------------------------------------------ screensaver shader (qsb)
-# qsb (Qt Shader Baker) turns the GLSL source below (write_gradtext_frag; it used to be the file gradtext.frag) into gradtext.frag.qsb. It lives in Qt's own bin folder, which is often not in PATH:
+# qsb (Qt Shader Baker) turns shaders/gradtext.frag into gradtext.frag.qsb. It lives in Qt's own bin folder, which is often not in PATH:
 # it is searched for in the usual places, so nothing has to be added to ~/.zshrc / ~/.bashrc.
 find_qsb() {
     local c d
@@ -515,8 +515,8 @@ cat <<TXT
   1. Start it with Hyprland: add  exec-once = quickshell  to your Hyprland config
   2. Settings:               open the control center (the island) -> Config. Server mode (Navidrome, Server tab) is OFF by default:
                              Config > Connections.
-  3. Keybinds (optional):    echo MEDIA_TOGGLE > /tmp/qs_fifo        play / pause
-                             echo TOGGLE > /tmp/qs_lock_fifo         lock / unlock
+  3. Keybinds (optional):    echo MEDIA_TOGGLE > \$XDG_RUNTIME_DIR/qs-shell/fifo        play / pause
+                             echo TOGGLE > \$XDG_RUNTIME_DIR/qs-shell/lock_fifo         lock / unlock
 TXT
 [ "$REQ_OK" = 0 ] || warn "some required programs are missing (see the list above): the shell may not work completely."
 exit 0

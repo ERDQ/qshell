@@ -335,7 +335,7 @@ QtObject {
     //  [31] CLIPBOARD PICKER WINDOW
     //       History list with filter box.
     // =====================================================================
-    // echo TOGGLE_CLIP > /tmp/qs_clip_fifo   -> type to filter, Up/Down + Enter (or click) copies the entry.
+    // echo TOGGLE_CLIP > $XDG_RUNTIME_DIR/qs-shell/clip_fifo   -> type to filter, Up/Down + Enter (or click) copies the entry.
     // ---------------------------------------------------------------------
     component ClipboardPicker: Variants {
         id: vroot

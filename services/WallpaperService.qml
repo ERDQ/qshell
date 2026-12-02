@@ -148,7 +148,7 @@ Scope {
     // Image wallpapers are drawn by awww (daemon, ~2.5 MB; started on demand by Data.awwwScript). Quickshell only draws mp4
     // wallpapers itself (Overlays.qml > WallpaperWindow, Qt Multimedia). This process saves the selection and runs matugen on the image:
     // the Material You palette goes to ~/.cache/qs_matugen.json and its primary color to ~/.cache/qs_theme_accent
-    // (see Data.wpColorScript). For debugging, output is written to /tmp/qs_wp_apply.log.
+    // (see Data.wpColorScript). For debugging, output is written to $XDG_RUNTIME_DIR/qs-shell/wallpaper.log.
     Process {
         id: applyWallpaperProc
         // The accent file is rewritten by this process: reload once when it finishes (replaces the old 5 s polling timer)

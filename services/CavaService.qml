@@ -11,7 +11,7 @@ Scope {
     required property var host
 
     // ---- Cava (audio visualizer widget) ----
-    // cava only runs while a player reports "Playing"; it writes its own config to /tmp/qs_cava.conf.
+    // cava only runs while a player reports "Playing"; it writes its own config to $XDG_RUNTIME_DIR/qs-shell/cava.conf.
     property var bars: []
 
     property string method: "pipewire"          // pipewire | pulse | alsa | ...
@@ -23,7 +23,8 @@ Scope {
     readonly property bool shouldRun: wanted && !mod.host.widgetHidden("cava") && !mod.host.fullscreenActive && !mod.host.screenLock.lockActive && !mod.host.screenLock.lockUiUp
 
     readonly property string script: [
-        "cat > /tmp/qs_cava.conf <<EOF",
+        "d=\"${XDG_RUNTIME_DIR:-$HOME/.cache}/qs-shell\"; mkdir -p -m 700 \"$d\"",
+        "cat > \"$d/cava.conf\" <<EOF",
         "[general]",
         "bars = " + count,
         "framerate = 30",
@@ -40,7 +41,7 @@ Scope {
         "[smoothing]",
         "noise_reduction = 70",
         "EOF",
-        "exec cava -p /tmp/qs_cava.conf"
+        "exec cava -p \"$d/cava.conf\""
     ].join("\n")
 
     Process {
