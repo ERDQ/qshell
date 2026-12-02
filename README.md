@@ -5,11 +5,18 @@ Interface in English or Türkçe.
 
 > The screensaver is a clock overlay, **not** a security lock: it has no password.
 
-| Control center | Timer |
+![Desktop: the island pill, date, clock and system gauges](docs/desktop.png)
+
+| Launcher (in the island) | Screensaver |
 |---|---|
+| ![Launcher listing control center tabs](docs/launcher.png) | ![Screensaver clock](docs/screensaver.png) |
+| **Control center** | **Timer** |
 | ![Control center](docs/control-center.png) | ![Timer](docs/timer.png) |
 | **Themes** | **Animation** |
 | ![Themes](docs/config-themes.png) | ![Animation settings](docs/config-animations.png) |
+
+The screenshots come from a virtual screen with a generated wallpaper. Some tabs are switched off by default (Wi-Fi, Navidrome, Server, the keyboard pages),
+so they do not appear in them; they are turned on in Config.
 
 ## Features
 
