@@ -159,6 +159,7 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | `scripts/` | `aula-rgb`, `qs-shader.sh`, `qs-longcmd.sh`, `qs-longcmd.fish`. |
 | `shaders/` | Baked screensaver shader (rebuilt by the installer, which holds the source). |
 | `docs/` | Screenshots. |
+| `tests/` | `check.sh`: syntax, translations and the keyboard-free build; GitHub runs it on every push. |
 | `install.sh` | Installer. |
 
 Some comments still use older names: `Services.qml > X` is `services/X.qml`, `Modules.qml > X` is `modules/X.qml`, `Core01...Core17` are parts of `core/`.

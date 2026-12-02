@@ -1,0 +1,19 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm git qt6-declarative qt6-shadertools python
+      - uses: actions/checkout@v4
+      - name: Checks
+        run: bash tests/check.sh

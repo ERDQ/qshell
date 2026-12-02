@@ -388,7 +388,7 @@ choose_aula() {
 strip_aula() {             # strip_aula <dir>
     local dir="$1" f
     rm -f "$dir/modules/ModKeyboard.qml" "$dir/windows/config/CfgKbColors.qml" "$dir/scripts/aula-rgb" "$dir/README.md" "$dir/CHANGELOG.md" "$dir/install.sh"
-    rm -rf "$dir/docs"
+    rm -rf "$dir/docs" "$dir/tests" "$dir/.github"
     while IFS= read -r -d '' f; do
         awk '
             /^[[:space:]]*\/\/ >>> aula[[:space:]]*$/ { skip = 1; next }
