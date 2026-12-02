@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""aula-rgb: Aula F75 Max backlight colour + battery from the command line.
+
+Talks to the 2.4G receiver (05ac:024f, usage page 0xff60) through /dev/hidraw*,
+using the same reports as VitalyArt/Aula-F75-Max-Driver. No dependencies.
+
+The keyboard protocol has no "change colour only" packet and no way to read the
+current effect back, so this script remembers the last mode/brightness/speed/
+direction/colour in ~/.cache/aula-rgb.json and re-sends them with the new colour.
+Set your effect once, then colour-only calls keep it:
+
+    aula-rgb --mode 8 --brightness 4 --speed 2 ff8800   # pick effect once (saved)
+    aula-rgb 33ccff                                     # only the colour changes
+    aula-rgb --mode 7                                   # change effect, keep last colour
+    aula-rgb --battery                                  # prints 1-100, exit 1 if unknown
+    aula-rgb --list                                     # receiver hidraw nodes
+
+The colour is always sent as a single colour (colourful=0), so effects like
+Spectrum keep animating but in the given colour. Pass --colorful for rainbow.
+If you change the effect with the keyboard's Fn keys the saved state goes stale:
+run `aula-rgb --mode N` once to tell the script.
+
+Needs the udev rule from the driver repo (packaging/linux/60-aula-f75-max.rules).
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import select
+import sys
+import time
+
+VID, PID = 0x05AC, 0x024F
+USAGE_PAGE_RAW = bytes((0x06, 0x60, 0xFF))  # "Usage Page (0xFF60)" in the report descriptor
+# Firmware ignores the colour in these effects (measured on a real F75 Max): Colourful, Spectrum.
+RAINBOW_MODES = {6, 8}
+DEFAULTS = {"mode": 1, "brightness": 5, "speed": 3, "direction": 0, "color": None}
+
+# Keyboard LEDs drift in colour, so green and blue are always scaled down by a fixed
+# factor right before sending. Red is left untouched. The saved state keeps the
+# original (unscaled) colour, so repeated calls never compound the reduction.
+GREEN_SCALE = 0.85
+BLUE_SCALE = 0.72
+
+
+def calibrate(color: int) -> int:
+    r = (color >> 16) & 0xFF
+    g = round(((color >> 8) & 0xFF) * GREEN_SCALE)
+    b = round((color & 0xFF) * BLUE_SCALE)
+    return (r << 16) | (g << 8) | b
+
+
+# ---------------------------------------------------------------- packets
+def checksum(report: bytearray, index: int = 31) -> bytearray:
+    if index < len(report):
+        report[index] = 0
+        report[index] = sum(report) & 0xFF
+    return report
+
+
+def commit_report() -> bytes:
+    r = bytearray(32)
+    r[0] = 0x0F
+    return bytes(checksum(r))
+
+
+def led_report(mode, brightness, speed, direction, colorful, color) -> bytes:
+    r = bytearray(32)
+    r[0], r[1], r[2], r[3] = 0x05, 0x10, 0x00, mode
+    if mode != 0:
+        r[4] = (color >> 16) & 0xFF
+        r[5] = (color >> 8) & 0xFF
+        r[6] = color & 0xFF
+        r[11] = colorful
+        r[12] = brightness
+        r[13] = speed
+        r[14] = direction
+    r[17], r[18] = 0xAA, 0x55
+    return bytes(checksum(r))
+
+
+def battery_query(include_report_id: bool, length: int) -> bytes:
+    p = bytearray(length)
+    if include_report_id:
+        p[1], p[2] = 0x20, 0x01
+        idx = 32
+    else:
+        p[0], p[1] = 0x20, 0x01
+        idx = 31
+    return bytes(checksum(p, idx))
+
+
+def parse_battery(buf: bytes):
+    n = len(buf)
+    if n >= 4 and buf[0] == 0x20 and buf[1] == 0x01 and 0 < buf[3] <= 100:
+        return buf[3]
+    if n >= 5 and buf[1] == 0x20 and buf[2] == 0x01 and 0 < buf[4] <= 100:
+        return buf[4]
+    return None
+
+
+# ---------------------------------------------------------------- device
+def find_nodes():
+    """hidraw nodes of the receiver. Only the 0xff60 raw interface when present,
+    so nothing is ever written to the dongle's keyboard interfaces."""
+    raw, other = [], []
+    for sys_dir in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
+        try:
+            with open(os.path.join(sys_dir, "device/uevent")) as f:
+                uevent = f.read()
+            m = re.search(r"HID_ID=[0-9A-Fa-f]+:([0-9A-Fa-f]+):([0-9A-Fa-f]+)", uevent)
+            if not m or (int(m.group(1), 16), int(m.group(2), 16)) != (VID, PID):
+                continue
+            with open(os.path.join(sys_dir, "device/report_descriptor"), "rb") as f:
+                desc = f.read()
+        except OSError:
+            continue
+        path = "/dev/" + os.path.basename(sys_dir)
+        (raw if USAGE_PAGE_RAW in desc else other).append(path)
+    return raw if raw else other
+
+
+def try_write(fd: int, data: bytes) -> bool:
+    # Same fallback as the driver: plain write first, then with a 0x00 report-id prefix.
+    try:
+        os.write(fd, data)
+        return True
+    except OSError:
+        pass
+    try:
+        os.write(fd, b"\x00" + data)
+        return True
+    except OSError:
+        return False
+
+
+def drain(fd: int) -> None:
+    while select.select([fd], [], [], 0)[0]:
+        try:
+            if not os.read(fd, 512):
+                break
+        except OSError:
+            break
+
+
+def read_battery(fd: int, timeout: float):
+    deadline = time.monotonic() + timeout
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0 or not select.select([fd], [], [], left)[0]:
+            return None
+        try:
+            pct = parse_battery(os.read(fd, 512))
+        except OSError:
+            return None
+        if pct:
+            return pct
+
+
+def query_battery(nodes):
+    for path in nodes:
+        try:
+            fd = os.open(path, os.O_RDWR)
+        except OSError:
+            continue
+        try:
+            drain(fd)
+            for length in (64, 33, 32):
+                for with_id in (False, True):
+                    if not try_write(fd, battery_query(with_id, length)):
+                        continue
+                    pct = read_battery(fd, 0.25)
+                    if pct:
+                        return pct
+        finally:
+            os.close(fd)
+    return None
+
+
+def send_rgb(nodes, report: bytes):
+    last_err = None
+    for path in nodes:
+        try:
+            fd = os.open(path, os.O_WRONLY)
+        except OSError as e:
+            last_err = e
+            continue
+        try:
+            if try_write(fd, commit_report()):
+                time.sleep(0.05)
+                if try_write(fd, report):
+                    return None
+            last_err = OSError("write failed on " + path)
+        finally:
+            os.close(fd)
+    return last_err
+
+
+# ---------------------------------------------------------------- state
+def state_path() -> str:
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
+    return os.path.join(base, "aula-rgb.json")
+
+
+def load_state() -> dict:
+    state = dict(DEFAULTS)
+    try:
+        with open(state_path()) as f:
+            saved = json.load(f)
+        for k in DEFAULTS:
+            if k in saved:
+                state[k] = saved[k]
+    except (OSError, ValueError):
+        pass
+    return state
+
+
+def save_state(state: dict) -> None:
+    try:
+        os.makedirs(os.path.dirname(state_path()), exist_ok=True)
+        with open(state_path(), "w") as f:
+            json.dump(state, f)
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------- main
+def main() -> int:
+    p = argparse.ArgumentParser(description="Aula F75 Max RGB colour / battery")
+    p.add_argument("color", nargs="?", help="hex colour, e.g. ff8800 or #ff8800 (default: last used)")
+    p.add_argument("--mode", type=int, help="effect id 0-31 (saved)")
+    p.add_argument("--brightness", type=int, help="1-5 (saved)")
+    p.add_argument("--speed", type=int, help="1-5 (saved)")
+    p.add_argument("--direction", type=int, help="0 right, 1 down, 2 left, 3 up (saved)")
+    p.add_argument("--colorful", action="store_true", help="rainbow instead of single colour")
+    p.add_argument("--battery", action="store_true", help="print battery percent and exit")
+    p.add_argument("--list", action="store_true", help="list receiver hidraw nodes and exit")
+    a = p.parse_args()
+
+    nodes = find_nodes()
+    if a.list:
+        print("\n".join(nodes))
+        return 0 if nodes else 1
+    if not nodes:
+        print("aula-rgb: receiver 05ac:024f not found (is the 2.4G dongle plugged in?)", file=sys.stderr)
+        return 1
+
+    if a.battery:
+        pct = query_battery(nodes)
+        if pct is None:
+            print("aula-rgb: no battery reading (keyboard asleep or off?)", file=sys.stderr)
+            return 1
+        print(pct)
+        return 0
+
+    state = load_state()
+    if a.color:
+        hexs = a.color.lstrip("#")[-6:]
+        if not re.fullmatch(r"[0-9A-Fa-f]{6}", hexs):
+            p.error("colour must be 6 hex digits")
+        state["color"] = int(hexs, 16)
+    for key in ("mode", "brightness", "speed", "direction"):
+        v = getattr(a, key)
+        if v is not None:
+            state[key] = v
+    if state["color"] is None:
+        p.error("no colour given and none saved yet")
+
+    clamp = lambda v, lo, hi: min(max(int(v), lo), hi)
+    state["mode"] = clamp(state["mode"], 0, 31)
+    state["brightness"] = clamp(state["brightness"], 1, 5)
+    state["speed"] = clamp(state["speed"], 1, 5)
+    state["direction"] = clamp(state["direction"], 0, 3)
+
+    if state["mode"] in RAINBOW_MODES and not a.colorful:
+        print(f"aula-rgb: mode {state['mode']} is a rainbow effect and ignores the colour; "
+              "pick another one, e.g. `aula-rgb --mode 1` (Static) or --mode 7 (Breath)", file=sys.stderr)
+        return 2
+
+    err = send_rgb(nodes, led_report(
+        state["mode"], state["brightness"], state["speed"], state["direction"],
+        1 if a.colorful else 0, calibrate(state["color"] & 0xFFFFFF),
+    ))
+    if err:
+        print(f"aula-rgb: could not write to receiver: {err} "
+              "(udev rule installed? replug the dongle)", file=sys.stderr)
+        return 1
+    save_state(state)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
