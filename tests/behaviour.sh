@@ -18,7 +18,7 @@ find "$TMP/cfg" -name '*.qml' -exec sed -i "s#/tmp/#$TMP/tmp/#g" {} +
 {
     printf 'import Quickshell.Io\nimport qs.data\n'
     sed '$d' "$ROOT/shell.qml"
-    cat "$ROOT/tests/behaviour.qml"
+    cat "$ROOT/tests/behaviour.qml.part"
 } > "$TMP/cfg/shell.qml"
 
 QS="$(command -v quickshell)" || { echo "quickshell is not installed"; exit 1; }
