@@ -166,7 +166,7 @@ check_programs() {
 
 # ------------------------------------------------------------------ packages
 # package names per family (a name that does not exist on your distro is skipped with a warning)
-ARCH_PKGS=(quickshell playerctl wireplumber libpulse brightnessctl networkmanager bluez bluez-utils blueman jq mpv ffmpeg cava kitty
+ARCH_PKGS=(hyprland quickshell playerctl wireplumber libpulse brightnessctl networkmanager bluez bluez-utils blueman jq mpv ffmpeg cava kitty
            wl-clipboard libnotify python curl git base-devel util-linux fontconfig pacman-contrib fastfetch
            libsecret awww matugen)
 DEBIAN_PKGS=(playerctl wireplumber pulseaudio-utils brightnessctl network-manager bluez blueman jq mpv ffmpeg cava kitty wl-clipboard
@@ -510,6 +510,7 @@ if [ "$NO_DEPS" = 0 ]; then
                 printf '    %s\n' "${ARCH_PKGS[@]}"
                 MISSING_MANUAL+=("all packages above (names are the Arch ones)") ;;
     esac
+    have hyprctl || MISSING_MANUAL+=("hyprland  -> https://wiki.hypr.land/Getting-Started/Installation/")
     have matugen || try_cargo_matugen || true
     [ "$NO_FETCH" = 0 ] && install_fetch
 fi
