@@ -47,7 +47,7 @@ Scope {
     // Everything is read with bash builtins (`read`), so a tick starts ONE process instead of ~25 (cat / awk / subshells).
     Process {
         id: sysStatProc
-        command: ["bash", "-c", Data.sysStatScript]
+        command: ["bash", Data.script("system-stats.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var lines = this.text.split("\n");

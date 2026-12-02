@@ -23,7 +23,7 @@ Scope {
 
     Process {
         id: listProc
-        command: ["bash", "-c", Data.wifiListScript]
+        command: ["bash", Data.script("wifi-list.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var lines = this.text.split("\n");
@@ -61,7 +61,7 @@ Scope {
         property string ssid: ""
         property string pass: ""
         environment: ({ "WIFI_ACT": act, "WIFI_SSID": ssid, "WIFI_PASS": pass })
-        command: act === "" ? [] : ["bash", "-c", Data.wifiActScript]
+        command: act === "" ? [] : ["bash", Data.script("wifi-action.sh")]
         onExited: (code, status) => {
             var a = actProc.act;
             actProc.pass = "";

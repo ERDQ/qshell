@@ -29,8 +29,8 @@ Scope {
 
     Process {
         id: toggleProc
-        environment: ({ "REC_DIR": mod.dir, "REC_ARGS": mod.args, "REC_SCRIPT": Data.recScript })
-        command: ["bash", "-c", Data.recToggleScript]
+        environment: ({ "REC_DIR": mod.dir, "REC_ARGS": mod.args, "REC_SCRIPT": Data.script("record.sh") })
+        command: ["bash", Data.script("record-toggle.sh")]
     }
 
     // prints the seconds the recorder has been running, or -1

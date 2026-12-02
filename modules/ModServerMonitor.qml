@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.data
 
 // ---------------------------------------------------------------------
 // ModServerMonitor - the server watcher of Server mode: `ssh <target> podman ps` + ping + temperature / load every few seconds,
@@ -17,7 +18,7 @@ Scope {
 
     Process {
         id: srvProc
-        command: ["bash", "-c", mod.host.srvScript]
+        command: ["bash", Data.script("server-status.sh")]
         environment: ({ "SRV_TARGET": mod.host.srvTarget.trim(), "SRV_HOST": mod.host.srvHost })
         stdout: StdioCollector { onStreamFinished: mod.handleSrvResult(this.text) }
     }

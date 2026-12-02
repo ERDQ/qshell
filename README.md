@@ -160,7 +160,7 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | `windows/controlcenter/` | The control center panel and one file per tab. |
 | `windows/config/` | The Config window and one file per page / control. |
 | `widgets/` | Visuals shared between windows. |
-| `scripts/` | `aula-rgb`, `qs-shader.sh`, `qs-longcmd.sh`, `qs-longcmd.fish`. |
+| `scripts/` | Shell scripts the shell runs (wallpaper, system numbers, Wi-Fi, Bluetooth, recorder, ...), `aula-rgb` and the shell-rc helpers. |
 | `shaders/` | Screensaver shader: source and the ready-made baked file. |
 | `docs/` | Screenshots. |
 | `tests/` | `check.sh`: syntax, translations and the keyboard-free build; GitHub runs it on every push. |

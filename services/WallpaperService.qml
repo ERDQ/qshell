@@ -28,7 +28,7 @@ Scope {
 
     Process {
         id: wpEnhanceProc
-        command: ["bash", "-c", Data.wpEnhanceScript]
+        command: ["bash", Data.script("wallpaper-previews.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var n = parseInt(this.text.trim());
@@ -40,7 +40,7 @@ Scope {
     Process {
         id: getWorkshopFoldersProc
         running: true
-        command: ["bash", "-c", Data.wpScanScript]
+        command: ["bash", Data.script("wallpaper-scan.sh")]
         environment: ({"WP_DIR": mod.host.wallpaperDir})
         stdout: StdioCollector {
             onStreamFinished: {
@@ -145,16 +145,16 @@ Scope {
         mod.host.pushNotification("Wallpaper", "Video wallpaper unavailable", "mp4 wallpapers need Qt Multimedia (Arch: qt6-multimedia and a backend such as qt6-multimedia-ffmpeg)", true);
     }
 
-    // Image wallpapers are drawn by awww (daemon, ~2.5 MB; started on demand by Data.awwwScript). Quickshell only draws mp4
+    // Image wallpapers are drawn by awww (daemon, ~2.5 MB; started on demand by scripts/wallpaper-awww.sh). Quickshell only draws mp4
     // wallpapers itself (Overlays.qml > WallpaperWindow, Qt Multimedia). This process saves the selection and runs matugen on the image:
     // the Material You palette goes to ~/.cache/qs_matugen.json and its primary color to ~/.cache/qs_theme_accent
-    // (see Data.wpColorScript). For debugging, output is written to $XDG_RUNTIME_DIR/qs-shell/wallpaper.log.
+    // (see scripts/wallpaper-colors.sh). For debugging, output is written to $XDG_RUNTIME_DIR/qs-shell/wallpaper.log.
     Process {
         id: applyWallpaperProc
         // The accent file is rewritten by this process: reload once when it finishes (replaces the old 5 s polling timer)
         onRunningChanged: if (!running) mod.host.accentReloadTimer.restart()
         property string targetFolder: ""
-        command: targetFolder === "" ? [] : ["bash", "-c", Data.wpColorScript]
+        command: targetFolder === "" ? [] : ["bash", Data.script("wallpaper-colors.sh")]
         environment: ({"TARGET_FILE": targetFolder, "MG_MODE": "dark", "MG_SCHEME": mod.host.matugenScheme, "MG_TEMPLATES": mod.host.matugenTemplates ? "1" : "0"})
     }
 
@@ -164,7 +164,7 @@ Scope {
         property string img: ""
         property string type: "grow"
         property real dur: 0.9
-        command: img === "" ? [] : ["bash", "-c", Data.awwwScript]
+        command: img === "" ? [] : ["bash", Data.script("wallpaper-awww.sh")]
         environment: ({"AWWW_IMG": img, "AWWW_TYPE": type, "AWWW_DUR": String(dur)})
         stdout: StdioCollector {
             onStreamFinished: {
@@ -198,7 +198,7 @@ Scope {
     }
 
     // an mp4 wallpaper (mpvpaper / built-in player) does not need awww: it is stopped once the new wallpaper is up
-    // (after a short delay, so there is no black flash) and starts again by itself (Data.awwwScript) when an image is applied.
+    // (after a short delay, so there is no black flash) and starts again by itself (scripts/wallpaper-awww.sh) when an image is applied.
     Process { id: awwwStopProc; command: ["bash", "-c", Data.awwwStopScript] }
     Timer {
         id: awwwStopTimer
@@ -212,7 +212,7 @@ Scope {
     Process {
         id: sendWpProc
         property string target: ""
-        command: target === "" ? [] : ["bash", "-c", Data.wpSendScript]
+        command: target === "" ? [] : ["bash", Data.script("wallpaper-send.sh")]
         environment: ({"WP_TARGET": target})
         stdout: StdioCollector {
             onStreamFinished: {

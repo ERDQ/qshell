@@ -643,7 +643,7 @@ CoreState {
         id: cmdRunProc
         property string cmd: ""
         environment: ({ "QS_CMD": cmd })
-        command: cmd === "" ? [] : ["bash", "-c", rootWindow.cmdRunScript]
+        command: cmd === "" ? [] : ["bash", Data.script("run-command.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var out = this.text.trim();
@@ -665,7 +665,7 @@ CoreState {
         id: killProc
         property string target: ""
         environment: ({ "KILL_NAME": target })
-        command: target === "" ? [] : ["bash", "-c", rootWindow.killScript]
+        command: target === "" ? [] : ["bash", Data.script("kill-app.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var r = this.text.trim();
@@ -862,7 +862,7 @@ CoreState {
     Process {
         id: updCheckProc
         environment: ({ "SRV_TARGET": rootWindow.srvTarget.trim() })
-        command: ["bash", "-c", rootWindow.updCheckScript]
+        command: ["bash", Data.script("update-check.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var v = this.text.trim();
@@ -893,7 +893,7 @@ CoreState {
     Process {
         id: updRunProc
         environment: ({ "SRV_TARGET": rootWindow.srvTarget.trim() })
-        command: ["bash", "-c", rootWindow.updRunScript]
+        command: ["bash", Data.script("update-run.sh")]
         onRunningChanged: { if (!running) rootWindow.checkUpdates(); }
     }
 
@@ -1727,7 +1727,7 @@ CoreState {
     // #####################################################################
     // =====================================================================
     //  [37] MATUGEN PALETTE
-    //       The wallpaper colors come from matugen now (Data.wpColorScript, run by applyWallpaperProc).
+    //       The wallpaper colors come from matugen now (scripts/wallpaper-colors.sh, run by applyWallpaperProc).
     //       The accent is matugen's "primary"; the whole palette is kept in matugenColors for everything that wants more
     //       than one color (lock screen shimmer, Config > Extras preview).
     // =====================================================================

@@ -20,7 +20,7 @@ Scope {
 
     Process {
         id: listProc
-        command: ["bash", "-c", Data.btListScript]
+        command: ["bash", Data.script("bluetooth-list.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
                 var lines = this.text.split("\n");

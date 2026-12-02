@@ -26,7 +26,7 @@ QtObject {
     // =====================================================================
     //  [28] VIDEO WALLPAPER WINDOW
     //       Image wallpapers are NOT drawn by Quickshell any more: awww (the renamed swww) does it, a tiny daemon with about
-    //       2.5 MB of memory (Core.qml > Core13WallpaperPickerBackend: awwwSet, Data.awwwScript). Before, a full screen Qt window held the
+    //       2.5 MB of memory (Core.qml > Core13WallpaperPickerBackend: awwwSet, scripts/wallpaper-awww.sh). Before, a full screen Qt window held the
     //       decoded picture (and the previous one) in memory all the time.
     //       (With mpvpaper installed the video is played by that program instead, see Core.qml > Core13WallpaperPickerBackend; this window is then never created.)
     //       This window only exists while an mp4 wallpaper is applied and the built-in player is used: it shows the still frame first, then the video

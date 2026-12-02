@@ -14,389 +14,16 @@ Singleton {
     // #####################################################################
     // #  Scripts
     // #####################################################################
-    readonly property string kittyScript: [
-        'hex="${HEX_COLOR: -6}"',
-        '[[ "$hex" =~ ^[0-9A-Fa-f]{6}$ ]] || exit 0',
-        'r=$((16#${hex:0:2})); g=$((16#${hex:2:2})); b=$((16#${hex:4:2}))',
-        '# 1) darker version of the accent',
-        'r=$((r * DIM / 100)); g=$((g * DIM / 100)); b=$((b * DIM / 100))',
-        '# 2) never brighter than MAXLUM (perceived luma)',
-        'y=$(( (r * 299 + g * 587 + b * 114) / 1000 ))',
-        'if [ "$y" -gt "$MAXLUM" ] && [ "$y" -gt 0 ]; then r=$((r * MAXLUM / y)); g=$((g * MAXLUM / y)); b=$((b * MAXLUM / y)); y=$MAXLUM; fi',
-        'dark=$(printf "%02x%02x%02x" "$r" "$g" "$b")',
-        'if [ "$y" -lt 125 ]; then fg=ffffff; else fg=000000; fi',
-        'mkdir -p "$HOME/.config/kitty"',
-        'conf="$HOME/.config/kitty/qs-wallpaper-theme.conf"',
-        '{',
-        '  printf "foreground #%s\\nbackground #%s\\ncursor #%s\\n" "$fg" "$dark" "$fg"',
-        '  for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do',
-        '    case $i in 1|9) c=ff0000;; *) c=$fg;; esac',
-        '    printf "color%s #%s\\n" "$i" "$c"',
-        '  done',
-        '} > "$conf"',
-        'for sock in /tmp/qs-kitty-*; do',
-        '  [ -S "$sock" ] && [ -O "$sock" ] || continue',   // /tmp is shared: only your own kitty
-        '  kitten @ --to="unix:$sock" set-colors --all --configured "$conf" 2>/dev/null &',
-        'done',
-        'wait'
-    ].join("\n")
-
-
-    // Wallpaper colors with matugen (Material You). Runs when a wallpaper is applied (Core.qml > Core13WallpaperPickerBackend) and when the scheme type changes.
-    // Writes ~/.cache/qs_matugen.json (flat palette: primary, surface, ...) and ~/.cache/qs_theme_accent (= primary, watched by the shell).
-    // Env: TARGET_FILE, MG_MODE (dark/light), MG_SCHEME (scheme-*), MG_TEMPLATES (1 = also render ~/.config/matugen/config.toml)
-    readonly property string wpColorScript: [
-        'd="${XDG_RUNTIME_DIR:-$HOME/.cache}/qs-shell"; mkdir -p -m 700 "$d"',
-        'exec >>"$d/wallpaper.log" 2>&1',
-        'echo "--- $(date +%T) $TARGET_FILE"',
-        'f="$TARGET_FILE"; [ -f "$f" ] || { echo \'file not found\'; exit 0; }',
-        'mkdir -p "$HOME/.cache"; printf \'%s\\n\' "$f" > "$HOME/.cache/qs_wallpaper_current"',
-        'src="$f"',
-        'case "${f,,}" in *.mp4) src="$d/wp_frame.jpg"; ffmpeg -v error -y -ss 1 -i "$f" -frames:v 1 "$src" || ffmpeg -v error -y -i "$f" -frames:v 1 "$src";; esac',
-        'if ! command -v matugen >/dev/null 2>&1; then',
-        '  echo \'matugen missing\'',
-        '  notify-send -a Wallpaper "matugen not found" "Wallpaper colors need matugen (Arch: pacman -S matugen)" 2>/dev/null',
-        '  exit 0',
-        'fi',
-        'mode="${MG_MODE:-dark}"; scheme="${MG_SCHEME:-scheme-tonal-spot}"',
-        '# matugen 4.x asks which source color to use when an image has several and there is no terminal: --prefer avoids that',
-        'out=$(matugen image "$src" --mode "$mode" --type "$scheme" --prefer saturation --json hex --dry-run </dev/null 2>"$d/matugen.err") || { echo \'matugen failed:\'; cat "$d/matugen.err"; exit 0; }',
-        'pal=$(printf \'%s\' "$out" | jq -c --arg m "$mode" \'.colors as $c | if ($c | has($m)) and (($c[$m] | type) == "object") then $c[$m] else ($c | with_entries(.value |= ((if type == "object" then (.[$m] // .default) else . end) | if type == "object" then .color else . end))) end\' 2>/dev/null)',
-        '[ -n "$pal" ] || { echo \'could not read the matugen palette\'; exit 0; }',
-        'hex=$(printf \'%s\' "$pal" | jq -r \'.primary // empty\' 2>/dev/null)',
-        '[[ "$hex" =~ ^#[0-9A-Fa-f]{6}$ ]] || { echo "bad primary color: $hex"; exit 0; }',
-        'hex="${hex,,}"; echo "primary: $hex ($scheme, $mode)"',
-        '# palette first (the shell reads it for the lock screen etc.), then the accent file the shell is watching',
-        'printf \'%s\\n\' "$pal" > "$HOME/.cache/qs_matugen.json.tmp" && mv -f "$HOME/.cache/qs_matugen.json.tmp" "$HOME/.cache/qs_matugen.json"',
-        'printf \'%s\\n\' "$hex" > "$HOME/.cache/qs_theme_accent"',
-        '# optional: let matugen render the templates of ~/.config/matugen/config.toml (kitty, gtk, waybar, ...)',
-        'if [ "$MG_TEMPLATES" = 1 ] && [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml" ]; then',
-        '  matugen image "$src" --mode "$mode" --type "$scheme" --prefer saturation --quiet </dev/null || echo \'matugen templates failed\'',
-        'fi'
-    ].join("\n")
-
-
-    readonly property string cmdRunScript: [
-        // "> command": a program that has a desktop entry without Terminal=true is a GUI app and starts as before;
-        // everything else opens in kitty (no need to type "kitty -e") in an interactive zsh, so your aliases and functions work. The window stays open only if the command failed. (This little launcher script itself stays bash on purpose.)
-        "w=$(printf '%s' \"$QS_CMD\" | awk '{print $1}')",
-        "gui=0",
-        "case \"$w\" in *[!A-Za-z0-9_.+-]*|\"\") ;; *)",
-        "  if grep -lEs \"^Exec=([^ ]*/)?$w( |$)\" \"$HOME\"/.local/share/applications/*.desktop /usr/share/applications/*.desktop /var/lib/flatpak/exports/share/applications/*.desktop 2>/dev/null | xargs -r grep -LiE '^Terminal=true' 2>/dev/null | grep -q .; then gui=1; fi ;;",
-        "esac",
-        "if [ $gui -eq 0 ]; then",
-        "  setsid kitty -e zsh -ic 'eval \"$QS_CMD\"; s=$?; if [ $s -ne 0 ]; then printf \"\\n[exit %s] press any key\" \"$s\"; read -rs -k 1; fi' >/dev/null 2>&1 </dev/null &",
-        "  exit 0",
-        "fi",
-        "f=$(mktemp)",
-        "setsid -w zsh -c \"$QS_CMD\" >\"$f\" 2>&1 </dev/null &",
-        "pid=$!",
-        "for i in $(seq 1 15); do kill -0 $pid 2>/dev/null || break; sleep 0.1; done",
-        "if kill -0 $pid 2>/dev/null; then rm -f \"$f\"; exit 0; fi",
-        "head -c 600 \"$f\"; rm -f \"$f\""
-    ].join("\n")
-
-
-    readonly property string killScript: [
-        "n=\"$KILL_NAME\"",
-        "[ ${#n} -ge 2 ] || { echo short; exit 0; }",
-        "if killall -9 -- \"$n\" 2>/dev/null; then echo killall; exit 0; fi",
-        "e=$(printf '%s' \"$n\" | sed 's#[][\\.*^$+?(){}|\\\\]#\\\\&#g')",
-        "if pkill -9 -- \"$e\" 2>/dev/null; then echo pkill; else echo none; fi"
-    ].join("\n")
-
-
-    readonly property string srvScript: [
-        "host=\"$SRV_HOST\"; target=\"$SRV_TARGET\"",
-        "lfmt='{{.Names}}|{{.State}}|{{.Status}}|{{.Image}}'",
-        "rs=\"echo @@LIST@@; podman ps -a --format '$lfmt' 2>&1; echo @@RC@@\\$?\"",
-        "ts='t=; for w in k10temp coretemp zenpower cpu_thermal acpitz; do for h in /sys/class/hwmon/hwmon*; do [ \"$(cat $h/name 2>/dev/null)\" = \"$w\" ] || continue; v=$(cat $h/temp1_input 2>/dev/null); [ -n \"$v\" ] && { t=$((v/1000)); break 2; }; done; done; echo @@TEMP@@$t; read l _ < /proc/loadavg; echo @@LOAD@@$l; echo @@NPROC@@$(nproc)'",
-        "rs=\"$rs; $ts\"",
-        "if [ \"$target\" = \"local\" ]; then",
-        "  echo \"PING=local\"; echo \"---\"",
-        "  sh -c \"$rs\" 2>&1",
-        "  exit 0",
-        "fi",
-        "out=$(ping -c1 -W2 \"$host\" 2>/dev/null)",
-        "if [ $? -eq 0 ]; then",
-        "  t=${out#*time=}; ms=${t%% *}",
-        "  case \"$ms\" in ''|*[!0-9.]*) ms=ok;; esac",
-        "  echo \"PING=$ms\"",
-        "elif timeout 3 bash -c \"exec 3<>/dev/tcp/$host/22\" 2>/dev/null; then",
-        "  echo \"PING=ok\"",
-        "else",
-        "  echo \"PING=down\"; echo \"---\"; exit 0",
-        "fi",
-        "echo \"---\"",
-        "printf '%s\\n' \"$rs\" | ssh -o BatchMode=yes -o ConnectTimeout=4 -o ServerAliveInterval=3 \"$target\" sh -s 2>&1"
-    ].join("\n")
-
-    readonly property string updCheckScript: [
-        "chk='command -v checkupdates >/dev/null 2>&1 || { echo NA; exit 0; }; checkupdates 2>/dev/null | wc -l'",
-        "t=\"$SRV_TARGET\"",
-        "if [ -z \"$t\" ] || [ \"$t\" = \"local\" ]; then",
-        "  n=$(sh -c \"$chk\" 2>/dev/null)",
-        "else",
-        "  n=$(printf '%s\\n' \"$chk\" | ssh -o BatchMode=yes -o ConnectTimeout=4 \"$t\" sh -s 2>/dev/null)",
-        "fi",
-        "echo \"${n:-ERR}\" | tr -d ' '"
-    ].join("\n")
-
-    readonly property string updRunScript: [
-        "t=\"$SRV_TARGET\"",
-        "if [ -z \"$t\" ] || [ \"$t\" = \"local\" ]; then",
-        "  label=\"this machine\"",
-        "  out=$(sudo -n pacman -Syu --noconfirm 2>&1); rc=$?",
-        "else",
-        "  label=\"$t\"",
-        "  out=$(ssh -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 \"$t\" \"sudo -n pacman -Syu --noconfirm\" 2>&1); rc=$?",
-        "fi",
-        "if [ $rc -eq 0 ]; then",
-        "  notify-send -a Pacman \"System updated\" \"$label: pacman -Syu finished successfully\"",
-        "elif printf '%s' \"$out\" | grep -qi \"password is required\\|a terminal is required\"; then",
-        "  notify-send -a Pacman -u critical \"Update needs sudo rights\" \"$label: allow passwordless sudo for /usr/bin/pacman (sudoers.d)\"",
-        "else",
-        "  notify-send -a Pacman -u critical \"Update failed\" \"$label: $(printf '%s' \"$out\" | tail -n1 | cut -c1-120)\"",
-        "fi"
-    ].join("\n")
-
-
-    readonly property string wpScanScript: [
-        "# Wallpaper scan: ONLY the chosen folder (images, mp4; chosen with w/ in the launcher) + Steam workshop (431960, sub folders only).",
-        "# Output: 4 lines per item -> target / preview / title / source",
-        "TD=\"$HOME/.cache/qs-wp-thumbs\"; mkdir -p \"$TD\"",
-        "IM=$(command -v magick || command -v convert)",
-        "FF=$(command -v ffmpeg)",
-        "WS=\"$HOME/.local/share/Steam/steamapps/workshop/content/431960\"",
-        "LIST=$(mktemp) || exit 1",
-        "trap 'rm -f \"$LIST\" \"$LIST\".*' EXIT",
-        "",
-        "scan_dir() {  # $1 = dir, $2 = source label  (gif is NOT applied as a wallpaper, so it is not listed here)",
-        "  [ -d \"$1\" ] || return 0",
-        "  find \"$1\" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.bmp' -o -iname '*.mp4' \\) -printf '%T@\\t%p\\n' 2>/dev/null |",
-        "  while IFS=$'\\t' read -r m f; do",
-        "    b=${f##*/}",
-        "    printf '%s\\t%s\\t%s\\t%s\\t%s\\n' \"$m\" \"$f\" \"$f\" \"${b%.*}\" \"$2\"",
-        "  done >> \"$LIST\"",
-        "}",
-        "",
-        "scan_dir \"$WP_DIR\" \"Folder\"",
-        "",
-        "# Steam workshop: one item per sub folder. The item itself is applied by the wallpaper app (only the folder path is sent),",
-        "# the preview (gif / jpg / png) is only used for the picker card.",
-        "if [ -d \"$WS\" ]; then",
-        "  for d in \"$WS\"/*/; do",
-        "    [ -d \"$d\" ] || continue",
-        "    d=${d%/}",
-        "    [ -f \"$d/project.json\" ] || continue",
-        "    grep -qi '\"type\"[[:space:]]*:[[:space:]]*\"application\"' \"$d/project.json\" 2>/dev/null && continue",
-        "    m=$(stat -c %Y \"$d\" 2>/dev/null)",
-        "    pv=\"\"",
-        "    for n in preview.gif preview.jpg preview.jpeg preview.png preview.webp; do",
-        "      [ -f \"$d/$n\" ] && { pv=\"$d/$n\"; break; }",
-        "    done",
-        "    [ -z \"$pv\" ] && pv=$(find \"$d\" -maxdepth 1 -type f \\( -iname '*.gif' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) | head -n1)",
-        "    title=$(grep -m1 -o '\"title\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' \"$d/project.json\" 2>/dev/null | sed 's/^\"title\"[[:space:]]*:[[:space:]]*\"//; s/\"$//')",
-        "    [ -z \"$title\" ] && title=${d##*/}",
-        "    printf '%s\\t%s\\t%s\\t%s\\t%s\\n' \"$m\" \"$d\" \"${pv:--}\" \"$title\" \"Workshop\" >> \"$LIST\"",
-        "  done",
-        "fi",
-        "",
-        "# newest first, drop duplicate targets",
-        "sort -t$'\\t' -k1,1 -rn \"$LIST\" | awk -F'\\t' '!seen[$2]++' > \"$LIST.sorted\"",
-        "",
-        "# list of gif previews for the background enhancer (written atomically)",
-        "cut -f3 \"$LIST.sorted\" | grep -i '\\.gif$' | sort -u > \"$HOME/.cache/qs-wp-gifs.tmp\" 2>/dev/null",
-        "mv -f \"$HOME/.cache/qs-wp-gifs.tmp\" \"$HOME/.cache/qs-wp-gifs.txt\"",
-        "",
-        "# ---- preview thumbnails: ONE index file (~/.cache/qs-wp-thumbs/index.tsv: path <TAB> mtime <TAB> thumb) remembers what was already made.",
-        "# A scan only looks the items up in it (no per-file processes) and makes thumbnails ONLY for items that are not in it yet (new files).",
-        "IDX=\"$TD/index.tsv\"; GIDX=\"$TD/gifindex.tsv\"; touch \"$IDX\" \"$GIDX\"",
-        "# forget index entries whose thumbnail file was deleted",
-        "ls -1 \"$TD\" > \"$LIST.ls\"",
-        "for X in \"$IDX\" \"$GIDX\"; do",
-        "  awk -F'\\t' 'FILENAME==ARGV[1]{ex[$0]=1;next} ($3 in ex)' \"$LIST.ls\" \"$X\" > \"$X.new\" && mv -f \"$X.new\" \"$X\"",
-        "done",
-        "",
-        "gen() {  # $1 = out, $2 = in, $3 = mtime, $4 = thumb name",
-        "  case \"${2,,}\" in",
-        "    *.mp4) [ -n \"$FF\" ] && { \"$FF\" -v error -y -ss 1 -i \"$2\" -frames:v 1 -vf 'scale=960:540:force_original_aspect_ratio=increase,crop=960:540' \"$1\" 2>/dev/null \\",
-        "             || \"$FF\" -v error -y -i \"$2\" -frames:v 1 -vf 'scale=960:540:force_original_aspect_ratio=increase,crop=960:540' \"$1\" 2>/dev/null; } ;;",
-        "    *) [ -n \"$IM\" ] && \"$IM\" \"${2}[0]\" -auto-orient -thumbnail 960x540^ -gravity center -extent 960x540 -quality 85 \"$1\" 2>/dev/null ;;",
-        "  esac",
-        "  [ -s \"$1\" ] && printf '%s\\t%s\\t%s\\n' \"$2\" \"$3\" \"$4\" >> \"$IDX\"",
-        "}",
-        "export -f gen; export IM FF IDX",
-        "",
-        "# items (not gif) that are not in the index yet",
-        "awk -F'\\t' 'FILENAME==ARGV[1]{have[$1\"\\t\"$2]=1;next} { p=$3; lp=tolower(p); if (p==\"-\" || lp ~ /\\.(gif)$/) next; if (!((p \"\\t\" $1) in have)) print p \"\\t\" $1 }' \"$IDX\" \"$LIST.sorted\" > \"$LIST.need\"",
-        "while IFS=$'\\t' read -r p m; do",
-        "  k=$(printf '%s%s' \"$p\" \"$m\" | md5sum | cut -c1-20)",
-        "  if [ -s \"$TD/$k.jpg\" ]; then printf '%s\\t%s\\t%s\\n' \"$p\" \"$m\" \"$k.jpg\" >> \"$IDX\"; continue; fi   # made by an older version: just remember it",
-        "  printf '%s\\0%s\\0%s\\0%s\\0' \"$TD/$k.jpg\" \"$p\" \"$m\" \"$k.jpg\"",
-        "done < \"$LIST.need\" | xargs -0 -r -n4 -P 6 bash -c 'gen \"$0\" \"$1\" \"$2\" \"$3\"'",
-        "",
-        "# mtimes of the gif previews (one stat call), then print 4 lines per item: target / preview / title / source",
-        "cut -f3 \"$LIST.sorted\" | grep -i '\\.gif$' | sort -u | xargs -d '\\n' -r stat -c $'%n\\t%Y' 2>/dev/null > \"$LIST.gifm\"",
-        "awk -F'\\t' -v td=\"$TD\" '",
-        "  FILENAME==ARGV[1] { th[$1 \"\\t\" $2]=$3; next }",
-        "  FILENAME==ARGV[2] { gth[$1 \"\\t\" $2]=$3; next }",
-        "  FILENAME==ARGV[3] { gm[$1]=$2; next }",
-        "  { m=$1; f=$2; p=$3; t=$4; s=$5; lp=tolower(p)",
-        "    if (p == \"-\") pv = \"\"",
-        "    else if (lp ~ /\\.gif$/) { g=gth[p \"\\t\" gm[p]]; pv = (g != \"\") ? td \"/\" g : p }   # the ffmpeg-enhanced copy when it already exists",
-        "    else { g=th[p \"\\t\" m]; if (g != \"\") pv = td \"/\" g; else pv = (lp ~ /\\.(mp4)$/) ? \"\" : p }",
-        "    print f; print pv; print t; print s }' \"$IDX\" \"$GIDX\" \"$LIST.gifm\" \"$LIST.sorted\""
-    ].join("\n")
-
-    // Small gif previews look blurry on the big picker cards: ffmpeg upscales + sharpens them once in the
-    // background (cached) and the list is refreshed when new copies are ready.
-    readonly property string wpEnhanceScript: [
-        "# Makes small gif previews sharper: upscales them to the card size (lanczos) and sharpens a little,",
-        "# once per gif. What was already done is remembered in ~/.cache/qs-wp-thumbs/gifindex.tsv (path <TAB> mtime <TAB> file), so a run",
-        "# only touches NEW gifs. Prints how many new files were produced.",
-        "TD=\"$HOME/.cache/qs-wp-thumbs\"; mkdir -p \"$TD\"",
-        "FF=$(command -v ffmpeg); [ -n \"$FF\" ] || { echo 0; exit 0; }",
-        "L=\"$HOME/.cache/qs-wp-gifs.txt\"; [ -s \"$L\" ] || { echo 0; exit 0; }",
-        "GIDX=\"$TD/gifindex.tsv\"; touch \"$GIDX\"",
-        "T=$(mktemp) || exit 1; trap 'rm -f \"$T\" \"$T\".*' EXIT",
-        "export TD FF GIDX",
-        "grep -v '^$' \"$L\" | xargs -d '\\n' -r stat -c $'%n\\t%Y' 2>/dev/null > \"$T.gm\"",
-        "awk -F'\\t' 'FILENAME==ARGV[1]{have[$1 \"\\t\" $2]=1;next} !(($1 \"\\t\" $2) in have)' \"$GIDX\" \"$T.gm\" > \"$T.need\"",
-        "up() {  # $1 = gif, $2 = its mtime",
-        "  k=$(printf 'hq2%s%s' \"$1\" \"$2\" | md5sum | cut -c1-20)",
-        "  o=\"$TD/$k.gif\"",
-        "  if [ -s \"$o\" ]; then printf '%s\\t%s\\t%s\\n' \"$1\" \"$2\" \"$k.gif\" >> \"$GIDX\"; return 0; fi   # made by an older version: just remember it",
-        "  t=\"$o.part.$$\"",
-        "  if nice -n 10 timeout 120 \"$FF\" -v error -y -i \"$1\" -vf 'scale=960:540:force_original_aspect_ratio=increase:flags=lanczos,crop=960:540,unsharp=5:5:0.8:3:3:0.0,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle' -loop 0 -f gif \"$t\" 2>/dev/null && [ -s \"$t\" ]; then",
-        "    mv -f \"$t\" \"$o\" && printf '%s\\t%s\\t%s\\n' \"$1\" \"$2\" \"$k.gif\" >> \"$GIDX\" && echo \"$o\"",
-        "  else",
-        "    rm -f \"$t\"",
-        "  fi",
-        "}",
-        "export -f up",
-        "while IFS=$'\\t' read -r p m; do printf '%s\\0%s\\0' \"$p\" \"$m\"; done < \"$T.need\" | xargs -0 -r -n2 -P 3 bash -c 'up \"$0\" \"$1\"' | wc -l"
-    ].join("\n")
-
-    // ---- Image wallpapers are drawn by awww (the renamed swww): a tiny daemon, about 2.5 MB of memory ----
-    // Env: AWWW_IMG (path), AWWW_TYPE (transition type, "none" = instant), AWWW_DUR (seconds).
-    // Starts awww-daemon when it is not running. Prints MISSING / FAILED so the shell can tell the user.
-    readonly property string awwwScript: [
-        'img="$AWWW_IMG"',
-        '[ -f "$img" ] || exit 0',
-        'bin=awww; command -v awww >/dev/null 2>&1 || bin=swww',
-        'command -v "$bin" >/dev/null 2>&1 || { echo MISSING; exit 0; }',
-        'if ! "$bin" query >/dev/null 2>&1; then',
-        '  setsid -f "${bin}-daemon" >/dev/null 2>&1 </dev/null',
-        '  for i in $(seq 1 40); do "$bin" query >/dev/null 2>&1 && break; sleep 0.1; done',
-        'fi',
-        '"$bin" img "$img" --resize crop --transition-type "${AWWW_TYPE:-grow}" --transition-duration "${AWWW_DUR:-0.9}" --transition-fps 60 --transition-bezier .22,1,.36,1 2>&1 || echo FAILED'
-    ].join("\n")
+    // The longer shell scripts are files in scripts/; run them as ["bash", Data.script("name.sh")].
+    function script(name) { return Quickshell.shellPath("scripts/" + name); }
 
     // Stops the awww daemon (an mp4 wallpaper is drawn by another program now, so awww would only waste memory)
     readonly property string awwwStopScript: "for b in awww swww; do command -v $b >/dev/null 2>&1 && $b kill >/dev/null 2>&1; pkill -x ${b}-daemon >/dev/null 2>&1; done; exit 0"
-
-    // ---- Workshop wallpapers are drawn by the wallpaper app (main.cpp): Quickshell only sends the request ----
-    // ~/.cache/qs_wallpaper_request : line 1 = workshop folder to apply (or "@clear" = Quickshell draws the wallpaper itself now)
-    // The app polls this file; it is written atomically so a half written file is never read.
-    readonly property string wpSendScript: [
-        "req=\"$HOME/.cache/qs_wallpaper_request\"; mkdir -p \"$HOME/.cache\"",
-        "tmp=\"$req.tmp.$$\"",
-        "printf '%s\\n' \"$WP_TARGET\" > \"$tmp\" && mv -f \"$tmp\" \"$req\"",
-        "[ \"$WP_TARGET\" = \"@clear\" ] || printf '%s\\n' \"$WP_TARGET\" > \"$HOME/.cache/qs_wallpaper_current\"",
-        "if [ -p \"$HOME/.cache/wallpaper-engine-studio.ctl\" ]; then echo RUNNING; else echo OFFLINE; fi"
-    ].join("\n")
-
-    readonly property string btListScript: [
-        "out=$(bluetoothctl devices Paired 2>/dev/null | grep '^Device')",
-        "[ -n \"$out\" ] || out=$(bluetoothctl paired-devices 2>/dev/null | grep '^Device')",
-        "printf '%s\\n' \"$out\" | while read -r _ mac name; do",
-        "  [ -n \"$mac\" ] || continue",
-        "  info=$(bluetoothctl info \"$mac\" 2>/dev/null)",
-        "  c=$(printf '%s\\n' \"$info\" | awk '/^[[:space:]]*Connected:/{print $2; exit}')",
-        "  i=$(printf '%s\\n' \"$info\" | awk -F': ' '/^[[:space:]]*Icon:/{print $2; exit}')",
-        "  b=$(printf '%s\\n' \"$info\" | sed -n 's/.*Battery Percentage:.*(\\([0-9]*\\)).*/\\1/p' | head -n1)",
-        "  printf '%s|%s|%s|%s|%s\\n' \"$mac\" \"$name\" \"${c:-no}\" \"$i\" \"$b\"",
-        "done"
-    ].join("\n")
-
-
-    readonly property string recScript: [
-        "mkdir -p \"$REC_DIR\" && cd \"$REC_DIR\" || exit 1",
-        "f=\"clip_$(date +%F_%T).mp4\"",
-        "sleep 0.8",
-        "__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia gpu-screen-recorder $REC_ARGS -o \"$f\"",
-        "if [ -s \"$f\" ]; then",
-        "  wl-copy --type text/uri-list \"file://$PWD/$f\" && notify-send -a Recorder -i media-record \"Kayıt\" \"Panoya kopyalandı\"",
-        "else",
-        "  notify-send -a Recorder -u critical -i dialog-error \"Kayıt başarısız\" \"Dosya oluşturulamadı\"",
-        "fi"
-    ].join("\n")
-
-
-    readonly property string recToggleScript: [
-        "if pgrep -x gpu-screen-reco >/dev/null; then",
-        "  pkill -SIGINT -x gpu-screen-reco",
-        "else",
-        "  setsid -f bash -c \"$REC_SCRIPT\" >/dev/null 2>&1",
-        "fi"
-    ].join("\n")
-
-
-    // ---- CPU / RAM / temperature / frequency (control center, System tab, desktop gauges): polled every 2 s ----
-    // Prints 4 lines: cpu counters, "memTotal memAvailable" (kB), temperature (C), average frequency (kHz).
-    // Everything is read with bash builtins (`read`), so a tick starts ONE process instead of ~25 (cat / awk / subshells).
-    readonly property string sysStatScript: [
-        'read -r cpu < /proc/stat; echo "$cpu"',
-        'mt=0; ma=0',
-        'while read -r k v _; do',
-        '  case $k in MemTotal:) mt=$v;; MemAvailable:) ma=$v; break;; esac',
-        'done < /proc/meminfo',
-        'echo "$mt $ma"',
-        't=""',
-        'for want in k10temp coretemp zenpower cpu_thermal acpitz; do',
-        '  for h in /sys/class/hwmon/hwmon*; do',
-        '    n=""; { read -r n < "$h/name"; } 2>/dev/null',
-        '    [ "$n" = "$want" ] || continue',
-        '    v=""; { read -r v < "$h/temp1_input"; } 2>/dev/null',
-        '    if [ -n "$v" ]; then t=$((v / 1000)); break 2; fi',
-        '  done',
-        'done',
-        'echo "$t"',
-        's=0; c=0',
-        'for f in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq; do',
-        '  [ -r "$f" ] || continue',
-        '  v=""; { read -r v < "$f"; } 2>/dev/null',
-        '  if [ -n "$v" ]; then s=$((s + v)); c=$((c + 1)); fi',
-        'done',
-        'if [ "$c" -gt 0 ]; then echo $((s / c)); else echo ""; fi'
-    ].join("\n")
-
-
-    // ---- Wi-Fi tab (windows/controlcenter/CcWifiPage.qml): list of networks + saved profiles, and actions (nmcli) ----
-    // Output: "K:<saved profile name>" lines, then "N:<in-use>:<signal>:<security>:<ssid>" lines (ssid last: it may contain colons).
-    readonly property string wifiListScript: [
-        "nmcli -t -f NAME,TYPE connection show 2>/dev/null | sed -n 's/:802-11-wireless$//p' | sed 's/^/K:/'",
-        "nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan no 2>/dev/null | sed 's/^/N:/'"
-    ].join("\n")
-
-    // Env: WIFI_ACT = rescan | up | open | connectpw | disconnect | forget, WIFI_SSID, WIFI_PASS (the password goes in through stdin, never on a command line)
-    readonly property string wifiActScript: [
-        'case "$WIFI_ACT" in',
-        '  rescan) timeout 15 nmcli dev wifi rescan >/dev/null 2>&1; exit 0;;',
-        '  up) timeout 35 nmcli --wait 30 connection up id "$WIFI_SSID" >/dev/null 2>&1;;',
-        '  open) timeout 35 nmcli --wait 30 dev wifi connect "$WIFI_SSID" >/dev/null 2>&1;;',
-        '  connectpw) printf "%s\\n" "$WIFI_PASS" | timeout 45 nmcli --ask --wait 40 dev wifi connect "$WIFI_SSID" >/dev/null 2>&1;;',
-        '  disconnect) d=$(nmcli -t -f DEVICE,TYPE dev 2>/dev/null | awk -F: \'$2=="wifi"{print $1; exit}\'); [ -n "$d" ] && nmcli dev disconnect "$d" >/dev/null 2>&1;;',
-        '  forget) nmcli connection delete id "$WIFI_SSID" >/dev/null 2>&1;;',
-        'esac'
-    ].join("\n")
 
     // #####################################################################
     // #  Presets
     // #####################################################################
     readonly property var kbColorModes: [ { t: "Off" }, { t: "From theme" }, { t: "From wallpaper" } ]   // aula
-
 
     // Effects whose color the firmware honours. 6 (Colourful) and 8 (Spectrum) are rainbow-only, so they are not offered.   // aula
     // >>> aula
@@ -408,7 +35,6 @@ Singleton {
         { id: 19, name: "Shuttle" }
     ]
     // <<< aula
-
 
     // 250 ready-made colors: 25 columns x 10 rows (first column neutrals, then 24 hues; rows go light -> pastel -> muted -> dark)   // aula
     // >>> aula
@@ -425,7 +51,6 @@ Singleton {
     }
     // <<< aula
 
-
     // =====================================================================
     //  [09] COLOR PRESETS
     //       Accent and background swatches, merged palettes and the preset themes (Configuration > Colors / Themes).
@@ -437,7 +62,6 @@ Singleton {
         "#88c0d0", "#38bdf8", "#22d3ee", "#89b4fa", "#60a5fa", "#81a1c1", "#b4befe", "#7aa2f7", "#748ffc", "#818cf8", "#bb9af7", "#a78bfa",
         "#cba6f7", "#c084fc", "#e879f9", "#da77f2", "#f5c2e7", "#b48ead", "#ff79c6", "#f472b6", "#f38ba8", "#fb7185", "#d3869b", "#bf616a"
     ]
-
 
     readonly property var themePresets: [
         { id: "mocha-mauve", name: "Mocha Mauve", bg: "#1e1e2e", accent: "#cba6f7" },
@@ -650,14 +274,12 @@ Singleton {
         { id: "deep-berry-pink", name: "Deep Berry", bg: "#3a1230", accent: "#f9a8d4" }
     ]
 
-
     readonly property var colorModes: [
         { t: "Off",        s: "Manual colors" },
         { t: "Accent",     s: "Only the accent" },
         { t: "Background", s: "Only the background" },
         { t: "Both",       s: "Accent + background" }
     ]
-
 
     readonly property var bgBase: [
         "#000000", "#0a0a0a", "#0d0d0d", "#121212", "#181818", "#1c1c1c", "#212121", "#262626", "#2b2b2b", "#3a3a3a", "#525252", "#4c566a",
@@ -666,7 +288,6 @@ Singleton {
         "#0f2a2a", "#0d3b3b", "#134e4a", "#0f766e", "#0e7490", "#1b2a1f", "#1f3d1f", "#14532d", "#15803d", "#2b1b3d", "#3b0764", "#7e22ce",
         "#3d1b1b", "#3a1230", "#4a044e", "#500724", "#431407", "#422006", "#3b2a14", "#2d1b2e", "#a16207", "#c2410c", "#b91c1c", "#be185d"
     ]
-
 
     readonly property var animSliderModel: [
         { key: "morph", label: "Open / close duration", min: 0,  max: 800,  step: 10 },
@@ -677,12 +298,10 @@ Singleton {
         { key: "ui",    label: "Small effects speed",   min: 25, max: 300,  step: 5 }
     ]
 
-
     readonly property var fontModel: [
         { key: "fsize",  label: "Font size",      min: 70, max: 150, step: 5 },
         { key: "fspace", label: "Letter spacing", min: -10, max: 30, step: 1 }
     ]
-
 
     // ---- Island (Config > Island) ----
     readonly property var islandPillModel: [
@@ -767,13 +386,11 @@ Singleton {
     // #####################################################################
     readonly property var _dayNames: I18n.lang === "tr" ? ["PAZAR","PAZARTESİ","SALI","ÇARŞAMBA","PERŞEMBE","CUMA","CUMARTESİ"] : ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"]
 
-
     readonly property var _dayNamesEn: I18n.lang === "tr" ? ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"] : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
     readonly property var _monthNamesEn: I18n.lang === "tr" ? ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"] : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
     readonly property var _monthNamesUp: I18n.lang === "tr" ? ["OCAK", "ŞUBAT", "MART", "NİSAN", "MAYIS", "HAZİRAN", "TEMMUZ", "AĞUSTOS", "EYLÜL", "EKİM", "KASIM", "ARALIK"] : ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"]
-
 
     readonly property var ccTileModel: [
         { id: "bt",        label: I18n.tr("Bluetooth") },
@@ -783,14 +400,12 @@ Singleton {
         { id: "wpaccent",  label: I18n.tr("Accent Color") }
     ]
 
-
     readonly property var powerModel: [
         { icon: "󰐥",   label: I18n.tr("Shut Down") },
         { icon: "󰜉", label: I18n.tr("Restart") },
         { icon: "󰗽",  label: I18n.tr("Log Out") },
         { icon: "󰌾",    label: I18n.tr("Screensaver") }
     ]
-
 
     readonly property var ccTopTabs: [
         { id: "main", label: I18n.tr("General"), aliases: "home overview" },
@@ -826,14 +441,11 @@ Singleton {
         { id: "dl", label: I18n.tr("Song Download"), aliases: "download indir indirme sarki muzik youtube yt-dlp cover kapak" }
     ]
 
-
     readonly property var moodFaces: ["^_^", "._.", "T_T"]
 
     readonly property var moodLabels: [I18n.tr("Chilling"), I18n.tr("Working..."), I18n.tr("Struggling")]
 
     readonly property var moodColors: ["#A6E3A1", "#F9E2AF", "#F38BA8"]
-
-
 
     // ---- notifications sent by the shell itself ----
     readonly property string fontChangedTitle: "Font changed"

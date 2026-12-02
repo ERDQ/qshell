@@ -36,7 +36,6 @@ Scope {
 
     // ---- constants that live in Data.qml > Scripts / Data.qml > Presets / Data.qml > Strings (kept as root properties, so rootWindow.<name> / host.<name> still work) ----
     readonly property var _dayNames: Data._dayNames
-    readonly property string kittyScript: Data.kittyScript
     readonly property var kbColorModes: Data.kbColorModes   // aula
     readonly property var kbModeList: Data.kbModeList   // aula
     readonly property var kbPalette: Data.kbPalette   // aula
@@ -68,12 +67,7 @@ Scope {
     readonly property var matugenSchemes: Data.matugenSchemes
     readonly property var fxBgModel: Data.fxBgModel
     readonly property var fxShadowModel: Data.fxShadowModel
-    readonly property string cmdRunScript: Data.cmdRunScript
-    readonly property string killScript: Data.killScript
     readonly property var widgetDefaults: Data.widgetDefaults
-    readonly property string srvScript: Data.srvScript
-    readonly property string updCheckScript: Data.updCheckScript
-    readonly property string updRunScript: Data.updRunScript
     readonly property var moodFaces: Data.moodFaces
     readonly property var moodLabels: Data.moodLabels
     readonly property var moodColors: Data.moodColors
@@ -454,7 +448,7 @@ Scope {
         id: kittyThemeProc
         property string hexColor: ""
         property bool again: false
-        command: ["bash", "-c", rootWindow.kittyScript]
+        command: ["bash", Data.script("kitty-colors.sh")]
         environment: ({"HEX_COLOR": hexColor, "DIM": String(rootWindow.kittyDimPct), "MAXLUM": String(rootWindow.kittyMaxLum)})
         onRunningChanged: { if (!running && again) { again = false; rootWindow.syncKittyColors(); } }
     }
