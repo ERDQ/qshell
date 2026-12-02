@@ -1050,7 +1050,7 @@ Scope {
     }
 
     function cfgPageEnter() {
-        if (cfgSub === "font") scanFonts();
+        if (cfgSub === "font") fonts.scanFonts();
         if (kbEnabled && (cfgSub === "kbmodes" || cfgSub === "kbcolors")) kbBatPoll();   // aula
         if (cfgSub === "anim") hyprAnim.reloadHyprAnim();
     }
@@ -1125,7 +1125,7 @@ Scope {
     }
 
     onCcPageChanged: {
-        if (ccPage === "font") scanFonts();
+        if (ccPage === "font") fonts.scanFonts();
         if (ccPage === "anim") hyprAnim.reloadHyprAnim();
         if (ccPage === "server") { server.pollServer(); server.checkUpdates(); }
         if (ccPage === "bt") bluetooth.refresh();

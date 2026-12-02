@@ -158,9 +158,9 @@ Scope {
     // installed families: the shell's scanned list (Config > Fonts) plus Qt's own list
     function lockFontList() {
         var qf = Qt.fontFamilies();
-        if (!mod.host.fontFamilies || mod.host.fontFamilies.length === 0) return qf;
+        if (!mod.host.fonts.fontFamilies || mod.host.fonts.fontFamilies.length === 0) return qf;
         var seen = {}, out = [];
-        var all = mod.host.fontFamilies.concat(qf);
+        var all = mod.host.fonts.fontFamilies.concat(qf);
         for (var i = 0; i < all.length; i++) { var k = all[i].toLowerCase(); if (!seen[k]) { seen[k] = true; out.push(all[i]); } }
         return out;
     }

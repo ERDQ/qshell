@@ -34,20 +34,20 @@ Row {
             rootWindow: self.rootWindow
             width: fontLeft.width
             label: "Follow the GTK font"
-            checked: rootWindow.fontFollowGtk
-            onToggled: { rootWindow.fontFollowGtk = !rootWindow.fontFollowGtk; rootWindow.saveSettings(); }
+            checked: rootWindow.fonts.fontFollowGtk
+            onToggled: { rootWindow.fonts.fontFollowGtk = !rootWindow.fonts.fontFollowGtk; rootWindow.saveSettings(); }
         }
         Text {
             width: parent.width
             wrapMode: Text.Wrap
-            text: rootWindow.fontFollowGtk ? I18n.tr("The font follows your GTK font setting: ") + rootWindow.uiFont
+            text: rootWindow.fonts.fontFollowGtk ? I18n.tr("The font follows your GTK font setting: ") + rootWindow.uiFont
                                            : I18n.tr("Own font (name of an installed font, then Enter). Using: ") + rootWindow.uiFont
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
         }
         Rectangle {
-            visible: !rootWindow.fontFollowGtk
+            visible: !rootWindow.fonts.fontFollowGtk
             width: parent.width
             height: visible ? 36 : 0
             radius: rootWindow.radiusM
@@ -65,17 +65,17 @@ Row {
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 selectByMouse: true
                 clip: true
-                Component.onCompleted: text = rootWindow.fontCustom
-                onEditingFinished: { rootWindow.fontCustom = text.trim(); rootWindow.saveSettings(); }
+                Component.onCompleted: text = rootWindow.fonts.fontCustom
+                onEditingFinished: { rootWindow.fonts.fontCustom = text.trim(); rootWindow.saveSettings(); }
             }
         }
         Text {
-            visible: !rootWindow.fontFollowGtk
+            visible: !rootWindow.fonts.fontFollowGtk
             width: parent.width
             height: visible ? implicitHeight : 0
             wrapMode: Text.WordWrap
-            readonly property string found: rootWindow.screenLock.lockFontResolve(rootWindow.fontCustom)
-            readonly property var near: rootWindow.screenLock.lockFontMatches(rootWindow.fontCustom)
+            readonly property string found: rootWindow.screenLock.lockFontResolve(rootWindow.fonts.fontCustom)
+            readonly property var near: rootWindow.screenLock.lockFontMatches(rootWindow.fonts.fontCustom)
             text: found !== "" ? (I18n.tr("Installed: ") + found)
                 : (I18n.tr("Not installed - using the GTK font instead.") + (near.length > 0 ? "  " + I18n.tr("Did you mean: ") + near.join(", ") : ""))
             color: found !== "" ? rootWindow.themeMuted : rootWindow.themeAccent
