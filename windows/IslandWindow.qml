@@ -186,12 +186,12 @@ Variants {
 
                 // Typing is blocked until the open animation is really done: the timer lock, or (within the guard window)
                 // the island has not reached its launcher width (560) yet.
-                readonly property bool launcherTypingBlocked: rootWindow.launcherInputLocked
-                    || (rootWindow.launcherGuard && rootWindow.launcherVisible && (state !== "launcher" || Math.abs(width - 560) > 6))
+                readonly property bool launcherTypingBlocked: rootWindow.launcher.launcherInputLocked
+                    || (rootWindow.launcher.launcherGuard && rootWindow.launcherVisible && (state !== "launcher" || Math.abs(width - 560) > 6))
 
                 readonly property int launcherHeightLive: {
                     var extra = 0;
-                    var q = rootWindow.launcherQuery;
+                    var q = rootWindow.launcher.launcherQuery;
                     if (rootWindow.launcherMode === "calc" || rootWindow.launcherMode === "ddg" || rootWindow.launcherMode === "cmd" || rootWindow.launcherMode === "kill") {
                         extra = 44;
                     } else if (rootWindow.launcherMode === "dir") {
@@ -199,7 +199,7 @@ Variants {
                         var fd = rootWindow.launcherItems.filter(function(i) { return i.toLowerCase().includes(ft); });
                         extra = Math.min(fd.length * 36, 308);
                     } else {
-                        extra = Math.min(rootWindow.launcherResults.length * 44, 308);
+                        extra = Math.min(rootWindow.launcher.launcherResults.length * 44, 308);
                     }
                     return 44 + (extra > 0 ? 8 + extra : 0);
                 }
@@ -1304,7 +1304,7 @@ Variants {
                     anchors.right: parent.right
                     anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    text: rootWindow.launcherMode === "calc" ? I18n.tr("Calc") : (rootWindow.launcherMode === "ddg" ? I18n.tr("Web") : (rootWindow.launcherMode === "dir" ? I18n.tr("Files") : (rootWindow.launcherMode === "cmd" ? I18n.tr("Cmd") : (rootWindow.launcherMode === "kill" ? I18n.tr("Kill") : (rootWindow.launcherQuery.charAt(0) === "\\" ? I18n.tr("Panel") : (rootWindow.launcherIsClip ? I18n.tr("Clip") : (rootWindow.launcherIsNavi ? I18n.tr("Music") : I18n.tr("Apps"))))))))
+                    text: rootWindow.launcherMode === "calc" ? I18n.tr("Calc") : (rootWindow.launcherMode === "ddg" ? I18n.tr("Web") : (rootWindow.launcherMode === "dir" ? I18n.tr("Files") : (rootWindow.launcherMode === "cmd" ? I18n.tr("Cmd") : (rootWindow.launcherMode === "kill" ? I18n.tr("Kill") : (rootWindow.launcher.launcherQuery.charAt(0) === "\\" ? I18n.tr("Panel") : (rootWindow.launcher.launcherIsClip ? I18n.tr("Clip") : (rootWindow.launcher.launcherIsNavi ? I18n.tr("Music") : I18n.tr("Apps"))))))))
                     color: rootWindow.themeMuted
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                     font.pixelSize: rootWindow.fsSmall
@@ -1336,7 +1336,7 @@ Variants {
                     onTextChanged: {
                         var t = text;
                         var trimmed = t.trim();
-                        rootWindow.launcherQuery = t;
+                        rootWindow.launcher.launcherQuery = t;
                         islandAppListView.currentIndex = 0;
                         if (t.length > 0 && t[0] === ">") {
                             rootWindow.launcherMode = "cmd";
@@ -1365,14 +1365,14 @@ Variants {
                             rootWindow.launcherMode = "ddg";
                         } else if (/^[\d+\-*\/().\s]+$/.test(trimmed) && trimmed.length > 0 && !/[a-zA-Z]/.test(trimmed)) {
                             rootWindow.launcherMode = "calc";
-                            rootWindow.mathResult = rootWindow.safeEval(trimmed);
+                            rootWindow.mathResult = rootWindow.launcher.safeEval(trimmed);
                         } else {
                             rootWindow.launcherMode = "app";
                         }
                     }
                     Keys.onReturnPressed: {
                         if (hub.islandBar.launcherTypingBlocked) return;
-                        if (rootWindow.launcherIsNavi && rootWindow.naviFlush()) return;     // music: Enter right after typing searches first
+                        if (rootWindow.launcher.launcherIsNavi && rootWindow.launcher.naviFlush()) return;     // music: Enter right after typing searches first
                         if (rootWindow.launcherMode === "cmd") {
                             rootWindow.runLauncherCmd(text.substring(1));
                             rootWindow.launcherVisible = false;
@@ -1380,10 +1380,10 @@ Variants {
                             rootWindow.killApp(text.replace(/^kill\/\s*/i, ""));
                             rootWindow.launcherVisible = false;
                         } else if (rootWindow.launcherMode === "app") {
-                            var res = rootWindow.launcherResults;
+                            var res = rootWindow.launcher.launcherResults;
                             if (res.length > 0) {
                                 var selIdx = islandAppListView.currentIndex >= 0 ? islandAppListView.currentIndex : 0;
-                                rootWindow.launchResult(res[selIdx]);
+                                rootWindow.launcher.launchResult(res[selIdx]);
                             }
                         } else if (rootWindow.launcherMode === "ddg" && text.length > 2) {
                             rootWindow.webProc.queryText = text.substring(2);
@@ -1439,7 +1439,7 @@ Variants {
                 clip: true
                 visible: rootWindow.launcherMode === "app" && count > 0
                 currentIndex: 0
-                model: rootWindow.launcherResults
+                model: rootWindow.launcher.launcherResults
                 delegate: Rectangle {
                     id: appRow
                     width: islandAppListView.width
@@ -1495,7 +1495,7 @@ Variants {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         onEntered: islandAppListView.currentIndex = index
-                        onClicked: rootWindow.launchResult(modelData)
+                        onClicked: rootWindow.launcher.launchResult(modelData)
                     }
                 }
             }

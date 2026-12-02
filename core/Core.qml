@@ -37,8 +37,8 @@ CoreState {
     // the open morph starts when launcherOn turns true; unlock when it is done
     onLauncherOnChanged: {
         if (launcherOn) {
-            launcherInputLocked = true;
-            launcherUnlockTimer.restart();
+            launcher.launcherInputLocked = true;
+            launcher.launcherUnlockTimer.restart();
         }
     }
 
@@ -1133,7 +1133,7 @@ CoreState {
                     // echo TOGGLE_NAVI_SEARCH > $XDG_RUNTIME_DIR/qs-shell/fifo : the launcher in the pill opens in music mode ("m/" is typed for you).
                     // The same command again closes it.
                     if (navidrome) {
-                        if (launcherVisible && launcherIsNavi) launcherVisible = false;
+                        if (launcherVisible && launcher.launcherIsNavi) launcherVisible = false;
                         else {
                             clipboard.clipVisible = false; ccVisible = false; powerVisible = false;
                             launcherPrefill = "m/";
