@@ -1034,8 +1034,8 @@ QtObject {
                         Item {
                             id: bigBox
                             readonly property int pad: Math.round(lk.sh * 0.09)
-                            readonly property color cTop: rootWindow.mgColor("tertiary", rootWindow.themeAccent.toString())
-                            readonly property color cBody: rootWindow.mgColor("primary", rootWindow.themeAccent.toString())
+                            readonly property color cTop: rootWindow.matugen.mgColor("tertiary", rootWindow.themeAccent.toString())
+                            readonly property color cBody: rootWindow.matugen.mgColor("primary", rootWindow.themeAccent.toString())
                             // whole-pixel size and position (anchors.centerIn gave half-pixel offsets = a blurry clock at rest)
                             width: Math.ceil(bigClock.width + 2 * pad)
                             height: Math.ceil(bigClock.height + 2 * pad)

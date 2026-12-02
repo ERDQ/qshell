@@ -45,7 +45,7 @@ Row {
                     width: 166
                     height: 34
                     radius: rootWindow.radiusM
-                    property bool sel: rootWindow.matugenScheme === modelData.id
+                    property bool sel: rootWindow.matugen.matugenScheme === modelData.id
                     color: sel ? rootWindow.themeAccent : (schMouse.containsMouse ? rootWindow.themeSurfaceHi : rootWindow.themeAltBg)
                     Behavior on color { ColorAnimation { duration: rootWindow.ui(150) } }
                     Text {
@@ -61,7 +61,7 @@ Row {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: rootWindow.setMatugenScheme(schCard.modelData.id)
+                        onClicked: rootWindow.matugen.setMatugenScheme(schCard.modelData.id)
                     }
                 }
             }
@@ -77,7 +77,7 @@ Row {
                     width: 46
                     height: 30
                     radius: 9
-                    color: rootWindow.mgColor(modelData, rootWindow.themeAccent.toString())
+                    color: rootWindow.matugen.mgColor(modelData, rootWindow.themeAccent.toString())
                     border.width: 1
                     border.color: rootWindow.themeBorder
                 }
@@ -87,15 +87,15 @@ Row {
         CfgToggleRow {
             rootWindow: self.rootWindow
             label: "Render ~/.config/matugen/config.toml templates"
-            checked: rootWindow.matugenTemplates
-            onToggled: rootWindow.setMatugenTemplates(!rootWindow.matugenTemplates)
+            checked: rootWindow.matugen.matugenTemplates
+            onToggled: rootWindow.matugen.setMatugenTemplates(!rootWindow.matugen.matugenTemplates)
         }
 
         CfgButton {
             rootWindow: self.rootWindow
             width: 200
             label: "Re-extract from wallpaper"
-            onClicked: rootWindow.rerunMatugen()
+            onClicked: rootWindow.matugen.rerunMatugen()
         }
 
         Text {

@@ -55,9 +55,9 @@ Scope {
     function fetchColorOf(spec, autoColor) {
         switch (String(spec)) {
         case "accent": return mod.host.themeAccent;
-        case "primary": return mod.host.mgColor("primary", mod.host.themeAccent.toString());
-        case "secondary": return mod.host.mgColor("secondary", mod.host.themeAccent.toString());
-        case "tertiary": return mod.host.mgColor("tertiary", mod.host.themeAccent.toString());
+        case "primary": return mod.host.matugen.mgColor("primary", mod.host.themeAccent.toString());
+        case "secondary": return mod.host.matugen.mgColor("secondary", mod.host.themeAccent.toString());
+        case "tertiary": return mod.host.matugen.mgColor("tertiary", mod.host.themeAccent.toString());
         case "text": return mod.host.themeFg;
         }
         return /^#[0-9A-Fa-f]{6}$/.test(String(spec)) ? spec : autoColor;

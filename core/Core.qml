@@ -1522,55 +1522,8 @@ CoreState {
     //       The accent is matugen's "primary"; the whole palette is kept in matugenColors for everything that wants more
     //       than one color (lock screen shimmer, Config > Extras preview).
     // =====================================================================
-    // matugen --type value: scheme-tonal-spot | scheme-vibrant | scheme-expressive | scheme-content | scheme-fidelity |
-    //                       scheme-fruit-salad | scheme-rainbow | scheme-neutral | scheme-monochrome | scheme-smart
-    property string matugenScheme: "scheme-tonal-spot"
-
-    // Also render the templates of ~/.config/matugen/config.toml (only if that file exists)
-    property bool matugenTemplates: true
-
-    // Flat palette of the current wallpaper: { primary: "#a9c7ff", on_primary: ..., surface: ..., ... }
-    property var matugenColors: ({})
-
-    function mgColor(name, fallback) {
-        var v = matugenColors[name];
-        return (typeof v === "string" && /^#[0-9A-Fa-f]{6}$/.test(v)) ? v : fallback;
-    }
-
-    FileView {
-        id: matugenFile
-        path: Quickshell.env("HOME") + "/.cache/qs_matugen.json"
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                var j = JSON.parse(text());
-                if (j && typeof j === "object") rootWindow.matugenColors = j;
-            } catch (e) {}
-        }
-    }
-
-    // Runs matugen again on the wallpaper that is shown right now (after the scheme type or the template option changed)
-    function rerunMatugen() {
-        var p = wallpaperImage !== "" ? wallpaperImage : currentWallpaper;
-        if (p === "" || p.charAt(0) !== "/") return;
-        wallpaper.applyWallpaperProc.running = false;
-        wallpaper.applyWallpaperProc.targetFolder = p;
-        wallpaper.applyWallpaperProc.running = true;
-    }
-
-    function setMatugenScheme(id) {
-        if (id === matugenScheme) return;
-        matugenScheme = id;
-        saveSettings();
-        rerunMatugen();
-    }
-
-    function setMatugenTemplates(on) {
-        matugenTemplates = on;
-        saveSettings();
-        if (on) rerunMatugen();
-    }
+    readonly property alias matugen: matugenService
+    MatugenService { id: matugenService; host: rootWindow }
 
     readonly property alias hyprAnim: hyprAnimService
     HyprAnimService { id: hyprAnimService; host: rootWindow }

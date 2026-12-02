@@ -155,7 +155,7 @@ Scope {
         onRunningChanged: if (!running) mod.host.accentReloadTimer.restart()
         property string targetFolder: ""
         command: targetFolder === "" ? [] : ["bash", Data.script("wallpaper-colors.sh")]
-        environment: ({"TARGET_FILE": targetFolder, "MG_MODE": "dark", "MG_SCHEME": mod.host.matugenScheme, "MG_TEMPLATES": mod.host.matugenTemplates ? "1" : "0"})
+        environment: ({"TARGET_FILE": targetFolder, "MG_MODE": "dark", "MG_SCHEME": mod.host.matugen.matugenScheme, "MG_TEMPLATES": mod.host.matugen.matugenTemplates ? "1" : "0"})
     }
 
     // ---- awww: sets an image wallpaper ----
