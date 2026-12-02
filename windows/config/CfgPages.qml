@@ -242,7 +242,7 @@ Column {
         delegate: Rectangle {
             id: wRow
             required property var modelData
-            readonly property bool shown: !rootWindow.widgetHidden(modelData.id)
+            readonly property bool shown: !rootWindow.widgets.widgetHidden(modelData.id)
             width: 340
             height: 34
             radius: rootWindow.radiusM
@@ -279,7 +279,7 @@ Column {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: rootWindow.setWidgetHidden(wRow.modelData.id, wRow.shown)
+                onClicked: rootWindow.widgets.setWidgetHidden(wRow.modelData.id, wRow.shown)
             }
         }
     }

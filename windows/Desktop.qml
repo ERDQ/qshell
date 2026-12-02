@@ -44,7 +44,7 @@ QtObject {
         // Everything declared inside <DesktopWidget> { ... } in shell.qml becomes the widget content
         default property alias content: holder.data
 
-        readonly property var cfg: host ? host.wcfg(widgetId) : ({ dx: 0, dy: 0, movable: false })
+        readonly property var cfg: host ? host.widgets.wcfg(widgetId) : ({ dx: 0, dy: 0, movable: false })
         readonly property bool movable: cfg.movable === true
         readonly property real sw: modelData.width
         readonly property real sh: modelData.height
@@ -63,7 +63,7 @@ QtObject {
         readonly property real boundH: movable ? sh : Math.min(winH, sh - posTop)
 
         screen: modelData
-        visible: !(host && host.widgetHidden(widgetId))
+        visible: !(host && host.widgets.widgetHidden(widgetId))
         WlrLayershell.namespace: win.layerNs
         WlrLayershell.layer: WlrLayershell.Bottom
         exclusionMode: ExclusionMode.Ignore
@@ -107,10 +107,10 @@ QtObject {
 
         function menuAction(id) {
             menuOpen = false;
-            if (id === "movable") host.setWidgetMovable(widgetId, true);
-            else if (id === "fixed") host.setWidgetMovable(widgetId, false);
-            else if (id === "reset") host.resetWidget(widgetId);
-            else if (id === "hide") host.setWidgetHidden(widgetId, true);
+            if (id === "movable") host.widgets.setWidgetMovable(widgetId, true);
+            else if (id === "fixed") host.widgets.setWidgetMovable(widgetId, false);
+            else if (id === "reset") host.widgets.resetWidget(widgetId);
+            else if (id === "hide") host.widgets.setWidgetHidden(widgetId, true);
         }
 
         // ---- the widget itself ----
@@ -192,7 +192,7 @@ QtObject {
                 // dragging: this area starts at (0,0), so mouse.x / mouse.y are window coordinates
                 var nl = Math.max(0, Math.min(win.sw - win.cw, startLeft + mouse.x - gx));
                 var nt = Math.max(0, Math.min(win.sh - win.ch, startTop + mouse.y - gy));
-                win.host.setWidgetPos(win.widgetId,
+                win.host.widgets.setWidgetPos(win.widgetId,
                                       Math.round(nl + win.cw / 2 - win.sw / 2),
                                       Math.round(nt + win.ch / 2 - win.sh / 2), false);
             }
@@ -436,7 +436,7 @@ QtObject {
         // Both widgets use Desktop.qml > DesktopWidget (same folder). Right click a widget -> Movable / Fixed / Reset position.
         // Day name + date (the big text)
         Variants {
-            model: rootWindow.widgetKept("day") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("day") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow
@@ -473,7 +473,7 @@ QtObject {
 
         // Clock
         Variants {
-            model: rootWindow.widgetKept("clock") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("clock") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow
@@ -504,7 +504,7 @@ QtObject {
         // Audio visualizer, cava style: bars grow up from a baseline and only the tips are softly rounded.
         // cava itself only runs while a player reports "Playing".
         Variants {
-            model: rootWindow.widgetKept("cava") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("cava") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow
@@ -546,7 +546,7 @@ QtObject {
         // switched on in Configuration > Widgets; needs fetch (control center > fetch tab). Drag the logo = rotate it, right click = the usual menu.
         // Size: Config > Extras > "fetch desktop widget logo size".
         Variants {
-            model: rootWindow.widgetKept("fetch") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("fetch") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     id: fetchWin
@@ -566,7 +566,7 @@ QtObject {
                         Component.onCompleted: rootWindow.fetch.registerFetchWidget(fetchWin.modelData.name, fetchWidgetView)
                         Component.onDestruction: if (typeof rootWindow.fetch.registerFetchWidget === "function") rootWindow.fetch.registerFetchWidget(fetchWin.modelData.name, null)   // gone during a reload
                         // not drawn (and not worth the CPU) while the lock screen or a fullscreen window covers the desktop
-                        run: !rootWindow.widgetHidden("fetch") && !rootWindow.fullscreenActive && lockMode !== "stop"
+                        run: !rootWindow.widgets.widgetHidden("fetch") && !rootWindow.fullscreenActive && lockMode !== "stop"
                         noInfo: true
                         interactive: false
                         showHint: false
@@ -588,7 +588,7 @@ QtObject {
 
         // Navidrome now playing (cover, title, elapsed / remaining). Click the cover = play / pause.
         Variants {
-            model: (rootWindow.widgetKept("music") && rootWindow.navidrome) ? rootWindow.screenModel : []     // Navidrome only exists in Server mode
+            model: (rootWindow.widgets.widgetKept("music") && rootWindow.navidrome) ? rootWindow.screenModel : []     // Navidrome only exists in Server mode
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow
@@ -792,7 +792,7 @@ QtObject {
         }
 
         Variants {
-            model: rootWindow.widgetKept("cpu") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("cpu") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow
@@ -808,7 +808,7 @@ QtObject {
         }
 
         Variants {
-            model: rootWindow.widgetKept("ram") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("ram") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow
@@ -824,7 +824,7 @@ QtObject {
         }
 
         Variants {
-            model: rootWindow.widgetKept("gpu") ? rootWindow.screenModel : []
+            model: rootWindow.widgets.widgetKept("gpu") ? rootWindow.screenModel : []
             delegate: Component {
                 DesktopWidget {
                     host: rootWindow

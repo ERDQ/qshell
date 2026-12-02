@@ -20,7 +20,7 @@ Scope {
 
     readonly property bool wanted: mod.host.mediaStatus === "Playing" || (mod.host.navidrome !== null && mod.host.navidrome.playing)
     // cava (FFT + 30 updates a second of 48 bars) only runs while its widget can actually be seen: not hidden, no fullscreen window, no lock screen
-    readonly property bool shouldRun: wanted && !mod.host.widgetHidden("cava") && !mod.host.fullscreenActive && !mod.host.screenLock.lockActive && !mod.host.screenLock.lockUiUp
+    readonly property bool shouldRun: wanted && !mod.host.widgets.widgetHidden("cava") && !mod.host.fullscreenActive && !mod.host.screenLock.lockActive && !mod.host.screenLock.lockUiUp
 
     readonly property string script: [
         "d=\"${XDG_RUNTIME_DIR:-$HOME/.cache}/qs-shell\"; mkdir -p -m 700 \"$d\"",

@@ -968,13 +968,13 @@ QtObject {
                         // With a widget on this screen this view does not run its own fetch: it shows the widget's frames (mirrorOf), so it is the
                         // SAME logo that moves from the widget to here and back: no second process, no jump in the turning, nothing starts again.
                         readonly property var widgetView: rootWindow.fetch.fetchWidgetViews[lk.modelData.name] || null
-                        readonly property bool fromWidget: rootWindow.fetch.lockFetchOn && rootWindow.widgetKept("fetch") && !rootWindow.widgetHidden("fetch") && widgetView !== null
+                        readonly property bool fromWidget: rootWindow.fetch.lockFetchOn && rootWindow.widgets.widgetKept("fetch") && !rootWindow.widgets.widgetHidden("fetch") && widgetView !== null
                         mirrorOf: fromWidget ? widgetView : null
                         readonly property real wRatio: 14 / Math.max(1, fontPx)                  // the widget's text size (14 px) / this one
                         readonly property real wW: Math.round(width * wRatio)                    // the widget's width (forceCols x cell width)
                         readonly property real wH: forceRows * 17                                // the widget's height (forceRows x 17 px)
-                        readonly property real wCx: Math.max(0, Math.min(Math.max(0, clockWin.width - wW), Math.round(clockWin.width / 2 + rootWindow.wcfg("fetch").dx - wW / 2))) + wW / 2
-                        readonly property real wCy: Math.max(0, Math.min(Math.max(0, clockWin.height - wH), Math.round(clockWin.height / 2 + rootWindow.wcfg("fetch").dy - wH / 2))) + wH / 2
+                        readonly property real wCx: Math.max(0, Math.min(Math.max(0, clockWin.width - wW), Math.round(clockWin.width / 2 + rootWindow.widgets.wcfg("fetch").dx - wW / 2))) + wW / 2
+                        readonly property real wCy: Math.max(0, Math.min(Math.max(0, clockWin.height - wH), Math.round(clockWin.height / 2 + rootWindow.widgets.wcfg("fetch").dy - wH / 2))) + wH / 2
                         readonly property real startX: fromWidget ? wCx - width / 2 : restX
                         readonly property real startY: fromWidget ? wCy - height / 2 : clockWin.height + 24
                         // at the widget it looks exactly like the widget (same text size); in its place it gets the size of the lock setting

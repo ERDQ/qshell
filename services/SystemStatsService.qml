@@ -85,12 +85,12 @@ Scope {
     Timer {
         interval: 2000
         repeat: true
-        running: mod.host.ccVisible || mod.host.sysWidgetsOn
+        running: mod.host.ccVisible || mod.host.widgets.sysWidgetsOn
         triggeredOnStart: true
         onTriggered: {
             if (!sysStatProc.running) sysStatProc.running = true;
-            if (mod.host.sysWidgetsOn && !gpuStatProc.running) gpuStatProc.running = true;
-            if (mod.host.sysWidgetsOn && cpuModel === "" && !sysInfoProc.running) sysInfoProc.running = true;
+            if (mod.host.widgets.sysWidgetsOn && !gpuStatProc.running) gpuStatProc.running = true;
+            if (mod.host.widgets.sysWidgetsOn && cpuModel === "" && !sysInfoProc.running) sysInfoProc.running = true;
         }
     }
 
