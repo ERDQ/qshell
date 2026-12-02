@@ -341,13 +341,13 @@ QtObject {
         id: vroot
         required property var rootWindow
         // the picker windows exist only while the picker is open (closing it destroys them)
-        model: rootWindow.clipVisible ? Quickshell.screens : []
+        model: rootWindow.clipboard.clipVisible ? Quickshell.screens : []
         delegate: Component {
             PanelWindow {
                 id: clipWin
                 required property var modelData
                 screen: modelData
-                visible: rootWindow.clipVisible && (rootWindow.clipScreen === "" || rootWindow.clipScreen === modelData.name)
+                visible: rootWindow.clipboard.clipVisible && (rootWindow.clipboard.clipScreen === "" || rootWindow.clipboard.clipScreen === modelData.name)
                 WlrLayershell.namespace: "qs-clipboard"
                 WlrLayershell.layer: WlrLayershell.Overlay
                 WlrLayershell.keyboardFocus: WlrLayershell.Exclusive
@@ -358,14 +358,14 @@ QtObject {
                 property string q: ""
                 readonly property var shown: {
                     var s = clipWin.q.trim().toLowerCase();
-                    var h = rootWindow.clipHistory;
+                    var h = rootWindow.clipboard.clipHistory;
                     if (s === "") return h;
                     return h.filter(function(t) { return t.toLowerCase().indexOf(s) >= 0; });
                 }
 
                 function pick() {
                     var i = Math.max(0, clipList.currentIndex);
-                    if (i < clipWin.shown.length) rootWindow.clipSelect(clipWin.shown[i]);
+                    if (i < clipWin.shown.length) rootWindow.clipboard.clipSelect(clipWin.shown[i]);
                 }
 
                 function openInit() {
@@ -381,7 +381,7 @@ QtObject {
 
                 // dim the screen; clicking outside the panel closes it
                 Rectangle { anchors.fill: parent; color: "#000000"; opacity: 0.35 }
-                MouseArea { anchors.fill: parent; onClicked: rootWindow.clipVisible = false }
+                MouseArea { anchors.fill: parent; onClicked: rootWindow.clipboard.clipVisible = false }
 
                 ParallelAnimation {
                     id: clipOpenAnim
@@ -423,7 +423,7 @@ QtObject {
                             anchors.right: parent.right
                             anchors.rightMargin: 14
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: rootWindow.clipHistory.length > 0
+                            visible: rootWindow.clipboard.clipHistory.length > 0
                             text: I18n.tr("Clear")
                             color: clipClearMouse.containsMouse ? rootWindow.themeAccent : rootWindow.themeMuted
                             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
@@ -434,7 +434,7 @@ QtObject {
                                 anchors.margins: -6
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: rootWindow.clipHistory = []
+                                onClicked: rootWindow.clipboard.clipHistory = []
                             }
                         }
                         Text {
@@ -442,7 +442,7 @@ QtObject {
                             anchors.right: clipClearBtn.visible ? clipClearBtn.left : parent.right
                             anchors.rightMargin: clipClearBtn.visible ? 12 : 14
                             anchors.verticalCenter: parent.verticalCenter
-                            text: clipWin.shown.length + "/" + rootWindow.clipMax
+                            text: clipWin.shown.length + "/" + rootWindow.clipboard.clipMax
                             color: rootWindow.themeMuted
                             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                             font.pixelSize: rootWindow.fsSmall
@@ -475,7 +475,7 @@ QtObject {
                             Keys.onDownPressed: clipList.incrementCurrentIndex()
                             Keys.onReturnPressed: clipWin.pick()
                             Keys.onEnterPressed: clipWin.pick()
-                            Keys.onEscapePressed: rootWindow.clipVisible = false
+                            Keys.onEscapePressed: rootWindow.clipboard.clipVisible = false
                         }
                     }
 
@@ -523,7 +523,7 @@ QtObject {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onPositionChanged: clipList.currentIndex = index
-                                onClicked: rootWindow.clipSelect(clipRow.full)
+                                onClicked: rootWindow.clipboard.clipSelect(clipRow.full)
                             }
                             Text {
                                 id: clipIdx
@@ -577,7 +577,7 @@ QtObject {
                                     anchors.margins: -6
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: rootWindow.clipRemove(clipRow.full)
+                                    onClicked: rootWindow.clipboard.clipRemove(clipRow.full)
                                 }
                             }
                         }
@@ -586,7 +586,7 @@ QtObject {
                     Text {
                         anchors.centerIn: clipList
                         visible: clipWin.shown.length === 0
-                        text: rootWindow.clipHistory.length === 0 ? I18n.tr("Clipboard history is empty") : I18n.tr("No matches")
+                        text: rootWindow.clipboard.clipHistory.length === 0 ? I18n.tr("Clipboard history is empty") : I18n.tr("No matches")
                         color: rootWindow.themeMuted
                         font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                         font.pixelSize: rootWindow.fsBody

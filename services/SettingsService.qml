@@ -107,7 +107,7 @@ Scope {
         entry("fetchshadelock", function() { return host.fetch.fetchShadeLock; }, function(v) { if (host.fetch.fetchShadeValid(v)) host.fetch.fetchShadeLock = v; }),
         entry("fetchshadewidget", function() { return host.fetch.fetchShadeWidget; }, function(v) { if (host.fetch.fetchShadeValid(v)) host.fetch.fetchShadeWidget = v; }),
         entry("lockmedia", function() { return host.screenLock.lockMediaGuard ? "1" : "0"; }, function(v) { host.screenLock.lockMediaGuard = (v === "1"); }),
-        int_("clipcount", "clipLauncherCount", 1, 30, 8),
+        int_("clipcount", "clipboard.clipLauncherCount", 1, 30, 8),
         check("mgscheme", "matugen.matugenScheme", function(v) { return /^scheme-[a-z-]+$/.test(v); }),
         flag("mgtemplates", "matugen.matugenTemplates"),
         entry("lang", function() { return host.langChoice; }, function(v) { if (/^(auto|en|tr)$/.test(v)) host.langChoice = v; }),

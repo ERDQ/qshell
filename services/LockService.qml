@@ -216,7 +216,7 @@ Scope {
     function lockNow() {
         if (lockActive) return;
         // every panel goes away, the lock screen is the only thing left
-        mod.host.launcherVisible = false; mod.host.ccVisible = false; mod.host.powerVisible = false; mod.host.clipVisible = false;
+        mod.host.launcherVisible = false; mod.host.ccVisible = false; mod.host.powerVisible = false; mod.host.clipboard.clipVisible = false;
         mod.host.wallpaperPickerVisible = false; mod.host.islandExpandedByShortcut = false;
         // a toast / volume indicator that is on screen right now goes away (the toasts are in the notification list anyway)
         mod.host.notifications.toasts = []; mod.host.osdVisible = false; mod.host.osdTimer.stop();

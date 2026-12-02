@@ -294,7 +294,7 @@ Scope {
     onFullscreenActiveChanged: {
         if (fullscreenActive) {
             launcherVisible = false; ccVisible = false; powerVisible = false;
-            clipVisible = false; wallpaperPickerVisible = false; islandExpandedByShortcut = false;
+            clipboard.clipVisible = false; wallpaperPickerVisible = false; islandExpandedByShortcut = false;
         }
     }
 
@@ -393,7 +393,7 @@ Scope {
 
     property bool blurEnabled: false      // glass blur behind the island (needs Quickshell >= 0.3.0 + compositor support)
 
-    property bool anyMenuVisible: ccVisible || powerVisible || launcherVisible || clipVisible
+    property bool anyMenuVisible: ccVisible || powerVisible || launcherVisible || clipboard.clipVisible
 
     onAnyMenuVisibleChanged: {
         if (!anyMenuVisible && typeof refocusProc !== "undefined") refocusProc.running = true;
@@ -1598,7 +1598,7 @@ Scope {
     // Clipboard history rows for the launcher. Newest first, at most clipLauncherCount (Config > Extras).
     // clipHistory / clipLauncherCount are read in here, so the list updates by itself when something new is copied.
     function clipboardResults(filter) {
-        var h = clipHistory;
+        var h = clipboard.clipHistory;
         var out = [];
         for (var i = 0; i < h.length; i++) {
             var t = h[i];
@@ -1609,7 +1609,7 @@ Scope {
                        name: flat.length > 90 ? flat.substring(0, 90) + "\u2026" : flat,
                        sub: (out.length === 0 && filter === "" ? I18n.tr("Latest") + "  \u00B7  " : "") + t.length + " " + I18n.tr("chars") + (lines > 1 ? "  \u00B7  " + lines + " " + I18n.tr("lines") : "") + "  \u00B7  " + I18n.tr("Enter copies"),
                        icon: "edit-paste", entry: null, exec: "", clipText: t, rank: 0 });
-            if (out.length >= clipLauncherCount) break;
+            if (out.length >= clipboard.clipLauncherCount) break;
         }
         if (out.length === 0) {
             out.push({ kind: "clip_empty", key: "clip_empty",
@@ -1627,7 +1627,7 @@ Scope {
         if (r.kind === "clip_empty") return;
         if (r.kind === "clip") {
             launcherVisible = false;
-            clipSelect(r.clipText);
+            clipboard.clipSelect(r.clipText);
             return;
         }
 
@@ -1705,7 +1705,7 @@ Scope {
     function openConfigApp(sub) {
         launcherVisible = false;
         powerVisible = false;
-        clipVisible = false;
+        clipboard.clipVisible = false;
         if (sub !== undefined && sub !== "") cfgSub = sub;
         configVisible = true;
         cfgPageEnter();
@@ -1774,7 +1774,7 @@ Scope {
         if (tab === "kb") { if (kbEnabled) openConfigApp(sub === "colors" ? "kbcolors" : "kbmodes"); return; }   // the keyboard settings live in Config (only with the keyboard feature on)   // aula
         launcherVisible = false;
         powerVisible = false;
-        clipVisible = false;
+        clipboard.clipVisible = false;
         notifDetail = null;
         notifDetailFromToast = false;
         if (tab === "dl") { tab = "nd"; sub = "dl"; }       // Song Download now lives under Navidrome

@@ -364,8 +364,8 @@ Row {
         CfgButton {
             rootWindow: self.rootWindow
             width: 200
-            label: "Clear history (" + rootWindow.clipHistory.length + ")"
-            onClicked: rootWindow.clearClipHistory()
+            label: "Clear history (" + rootWindow.clipboard.clipHistory.length + ")"
+            onClicked: rootWindow.clipboard.clearClipHistory()
         }
 
         Text {
