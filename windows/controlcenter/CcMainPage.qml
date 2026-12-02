@@ -33,7 +33,7 @@ Row {
                     width: Math.floor((ccLeft.width - 16) / 3)
                     height: 60
                     radius: rootWindow.radiusM
-                    property bool on: rootWindow.tileOn(modelData.id)
+                    property bool on: rootWindow.tiles.tileOn(modelData.id)
                     color: on ? rootWindow.themeAccent : (tileMouse.containsMouse ? rootWindow.themeSurfaceHi : rootWindow.themeAltBg)
                     Behavior on color { ColorAnimation { duration: rootWindow.ui(150) } }
 
@@ -43,7 +43,7 @@ Row {
                         Text {
                             width: tile.width - 8
                             horizontalAlignment: Text.AlignHCenter
-                            text: rootWindow.tileIcon(modelData.id)
+                            text: rootWindow.tiles.tileIcon(modelData.id)
                             color: tile.on ? rootWindow.themeOnAccent : rootWindow.themeAccent
                             font.pixelSize: 17
                             font.family: rootWindow.iconFont
@@ -51,7 +51,7 @@ Row {
                         Text {
                             width: tile.width - 8
                             horizontalAlignment: Text.AlignHCenter
-                            text: rootWindow.tileLabel(modelData)
+                            text: rootWindow.tiles.tileLabel(modelData)
                             color: tile.on ? rootWindow.themeOnAccent : rootWindow.themeFg
                             font.pixelSize: 10
                             font.bold: true
@@ -61,7 +61,7 @@ Row {
                         Text {
                             width: tile.width - 8
                             horizontalAlignment: Text.AlignHCenter
-                            text: rootWindow.tileSub(modelData.id)
+                            text: rootWindow.tiles.tileSub(modelData.id)
                             color: tile.on ? rootWindow.themeOnAccent : rootWindow.themeMuted
                             opacity: tile.on ? 0.75 : 1.0
                             font.pixelSize: 9
@@ -75,10 +75,10 @@ Row {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        function kbAlt() { rootWindow.tileAlt(modelData.id); }        // Shift+Enter (windows/controlcenter/CcKeyboard.qml)
+                        function kbAlt() { rootWindow.tiles.tileAlt(modelData.id); }        // Shift+Enter (windows/controlcenter/CcKeyboard.qml)
                         onClicked: (mouse) => {
-                            if (mouse && mouse.button === Qt.RightButton) rootWindow.tileAlt(modelData.id);
-                            else rootWindow.tileTap(modelData.id);
+                            if (mouse && mouse.button === Qt.RightButton) rootWindow.tiles.tileAlt(modelData.id);
+                            else rootWindow.tiles.tileTap(modelData.id);
                         }
                     }
                 }
@@ -198,7 +198,7 @@ Row {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (modelData.id === "lock") { rootWindow.ccVisible = false; rootWindow.lockScreen(); }
+                            if (modelData.id === "lock") { rootWindow.ccVisible = false; rootWindow.tiles.lockScreen(); }
                             else if (modelData.id === "power") { rootWindow.powerVisible = true; rootWindow.ccVisible = false; }
                             else rootWindow.recorder.toggle();
                         }

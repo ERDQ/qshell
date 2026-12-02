@@ -1661,7 +1661,7 @@ Variants {
         Keys.enabled: rootWindow.powerVisible
         Keys.onLeftPressed: powerIndex = (powerIndex + 3) % 4
         Keys.onRightPressed: powerIndex = (powerIndex + 1) % 4
-        Keys.onReturnPressed: rootWindow.powerActivate(powerIndex)
+        Keys.onReturnPressed: rootWindow.tiles.powerActivate(powerIndex)
         Keys.onEscapePressed: rootWindow.powerVisible = false
 
         Row {
@@ -1713,7 +1713,7 @@ Variants {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         onEntered: self.powerIndex = index
-                        onClicked: rootWindow.powerActivate(index)
+                        onClicked: rootWindow.tiles.powerActivate(index)
                     }
                 }
             }

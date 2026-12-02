@@ -100,7 +100,7 @@ Scope {
     // click on a network: connected -> disconnect, saved -> connect, open -> connect, secured -> ask for the password
     function click(n) {
         if (busySsid !== "" || actProc.running) return;
-        if (!mod.host.wifiOn) { mod.host.toggleWifi(); return; }
+        if (!mod.host.wifiOn) { mod.host.tiles.toggleWifi(); return; }
         if (n.active) _run("disconnect", n.ssid);
         else if (n.saved) _run("up", n.ssid);
         else if (!n.secure) _run("open", n.ssid);

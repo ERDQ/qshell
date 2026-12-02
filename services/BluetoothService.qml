@@ -64,7 +64,7 @@ Scope {
     function toggle(d) {
         if (busyMac !== "" || actProc.running) return;
         if (!/^[0-9A-Fa-f:]{17}$/.test(d.mac)) return;
-        if (!mod.host.btOn) { mod.host.toggleBluetooth(); return; }     // controller is off: first click powers it on
+        if (!mod.host.btOn) { mod.host.tiles.toggleBluetooth(); return; }     // controller is off: first click powers it on
         busyMac = d.mac;
         actProc.mac = d.mac;
         actProc.action = d.connected ? "disconnect" : "connect";

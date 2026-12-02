@@ -1184,7 +1184,7 @@ CoreState {
                     }
                 }
                 else if (cmd === "MEM_TRIM") { if (typeof gc === "function") gc(); }   // echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo : free unused JS memory now
-                else if (cmd === "ISLAND_MODE") { cycleIslandMode(); }          // Fixed -> Auto-hide -> Hidden -> Fixed
+                else if (cmd === "ISLAND_MODE") { tiles.cycleIslandMode(); }          // Fixed -> Auto-hide -> Hidden -> Fixed
                 else if (cmd === "TOGGLE_REC") { recorder.toggle(); }
                 else if (cmd === "LOCK" || cmd === "SCREENSAVER") { screenLock.lockStart(); }            // echo LOCK > $XDG_RUNTIME_DIR/qs-shell/fifo   (hypridle lock_cmd, keybind, ...)
                 else if (cmd === "UNLOCK") { screenLock.lockStop(); }

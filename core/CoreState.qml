@@ -1032,7 +1032,6 @@ Scope {
     // #    [15] CONTROL CENTER BACKENDS
     // #####################################################################
     // ids of objects in this file that other files refer to by name
-    property alias nightInitTimer: nightInitTimer
     property alias appRefreshDebounce: appRefreshDebounce
 
     // =====================================================================
@@ -1048,133 +1047,8 @@ Scope {
 
     Timer { id: appRefreshDebounce; interval: 1500; repeat: false; onTriggered: appListProc.running = true }
 
-    // ---- Quick settings tiles ----
-    property bool nightLight: false
-
-    property int nightTemp: 4000
-
-    function tileOn(id) {
-        switch (id) {
-        case "wifi": return hasWifi ? wifiOn : ethOn;
-        case "bt": return btOn;
-        case "dnd": return notifications.dnd;
-        case "night": return nightLight;
-        case "ada": return autoHideIsland;
-        case "wpaccent": return accentAuto;
-        }
-        return false;
-    }
-
-    function tileIcon(id) {
-        switch (id) {
-        case "wifi": return !hasWifi ? "󰈀" : (wifiOn ? "󰖩" : "󰖪");
-        case "bt": return btOn ? "󰂯" : "󰂲";
-        case "dnd": return notifications.dnd ? "󰂛" : "󰂚";
-        case "night": return "󰖔";
-        case "ada": return autoHideIsland ? "󰈉" : "󰈈";
-        case "wpaccent": return "󰸉";
-        }
-        return "";
-    }
-
-    function tileSub(id) {
-        switch (id) {
-        case "wifi": if (!hasWifi) return ethOn ? I18n.tr("Connected") : I18n.tr("Not connected"); return !wifiOn ? I18n.tr("Off") : (wifiSsid !== "" ? wifiSsid : I18n.tr("On"));
-        case "bt": return !btOn ? I18n.tr("Off") : (btDevice !== "" ? btDevice : I18n.tr("On"));
-        case "dnd": return notifications.dnd ? I18n.tr("On") : I18n.tr("Off");
-        case "night": return nightLight ? nightTemp + "K" : "Off";
-        case "ada": return !autoHideIsland ? "Fixed" : (islandHoverOnly ? "Hidden (hover)" : "Auto-hide");
-        case "wpaccent": return accentAuto ? "On" : (themeName !== "" ? "Theme" : "Off");
-        }
-        return "";
-    }
-
-    function tileLabel(m) {
-        if (m.id === "wifi") return hasWifi ? "Wi-Fi" : "Ethernet";
-        return m.label;
-    }
-
-    // Pill mode: "fixed" (always there, reserves space), "auto" (auto-hide) or "hidden" (only on hover).
-    function setIslandMode(m) {
-        if (m === "fixed") { autoHideIsland = false; islandHoverOnly = false; }
-        else if (m === "auto") { autoHideIsland = true; islandHoverOnly = false; }
-        else if (m === "hidden") { autoHideIsland = true; islandHoverOnly = true; }
-        else return;
-        saveSettings();
-    }
-
-    // Fixed -> Auto-hide -> Hidden (only on hover) -> Fixed   (control center tile and the ISLAND_MODE fifo command)
-    function cycleIslandMode() {
-        if (!autoHideIsland) setIslandMode("auto");
-        else if (!islandHoverOnly) setIslandMode("hidden");
-        else setIslandMode("fixed");
-    }
-
-    function tileTap(id) {
-        switch (id) {
-        case "wifi": if (hasWifi) toggleWifi(); else tileAlt("wifi"); break;
-        case "bt": toggleBluetooth(); break;
-        case "dnd": notifications.dnd = !notifications.dnd; saveSettings(); break;
-        case "night": toggleNightLight(); break;
-        case "ada": cycleIslandMode(); break;
-        case "wpaccent": setAccentAuto(!accentAuto); break;
-        }
-    }
-
-    // Right click: settings app for Wi-Fi/BT, change temperature for Night Light
-    function tileAlt(id) {
-        if (id === "wifi") {
-            ccVisible = false;
-            runAction("command -v nm-connection-editor >/dev/null && exec nm-connection-editor", true);
-        } else if (id === "bt") {
-            ccVisible = false;
-            runAction("command -v blueman-manager >/dev/null && exec blueman-manager", true);
-        } else if (id === "night") {
-            var temps = [5000, 4500, 4000, 3500, 3000];
-            var i = temps.indexOf(nightTemp);
-            nightTemp = temps[(i + 1) % temps.length];
-            if (nightLight) applyNightLight();
-        }
-    }
-
-    function toggleWifi() {
-        var n = !wifiOn;
-        wifiOn = n;
-        runAction("nmcli radio wifi " + (n ? "on" : "off"));
-        statusRefreshTimer.restart();
-    }
-
-    function toggleBluetooth() {
-        var n = !btOn;
-        btOn = n;
-        runAction(n ? "rfkill unblock bluetooth 2>/dev/null; bluetoothctl power on" : "bluetoothctl power off");
-        statusRefreshTimer.restart();
-    }
-
-    function applyNightLight() {
-        runAction("pgrep -x hyprsunset >/dev/null || { setsid hyprsunset >/dev/null 2>&1 & sleep 0.4; }; " +
-                  "hyprctl hyprsunset temperature " + (nightLight ? nightTemp : 6500));
-    }
-
-    function toggleNightLight() {
-        nightLight = !nightLight;
-        applyNightLight();
-        saveSettings();
-    }
-
-    Timer { id: nightInitTimer; interval: 900; repeat: false; onTriggered: rootWindow.applyNightLight() }
-
-    // The shell has its own lock screen now (Overlays.qml > LockScreen, state in Core.qml > Core17LockClipboard): hyprlock is not used any more.
-    function lockScreen() {
-        screenLock.lockStart();
-    }
-
-    function powerActivate(i) {
-        powerVisible = false;
-        if (i === 2) logoutProc.running = true;
-        else if (i === 3) lockScreen();
-        else runAction(i === 0 ? "systemctl poweroff" : "systemctl reboot", true);
-    }
+    readonly property alias tiles: tilesService
+    TileService { id: tilesService; host: rootWindow }
 
     // #####################################################################
     // #  PART 07 / Core07Launcher

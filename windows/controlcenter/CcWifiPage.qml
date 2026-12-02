@@ -76,7 +76,7 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: { rootWindow.toggleWifi(); wfRefreshLater.restart(); }
+                onClicked: { rootWindow.tiles.toggleWifi(); wfRefreshLater.restart(); }
             }
         }
         Rectangle {

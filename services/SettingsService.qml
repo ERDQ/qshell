@@ -61,7 +61,7 @@ Scope {
         int_("bglight", "bgLight", 4, 40, 10),
         intz("bgtint", "bgTint", 0, 100, 45),
         entry("brightness", function() { return host.backlight.softBrightness; }, function(v) { host.backlight.softBrightness = clamp(parseInt(v) || 100, 20, 100); }),
-        flag("night", "nightLight"),
+        flag("night", "tiles.nightLight"),
         entry("dnd", function() { return host.notifications.dnd ? "1" : "0"; }, function(v) { host.notifications.dnd = (v === "1"); }),
         entry("anim2", function() { return host.animToString(); }, function(v) { host.animFromString(v); }),
         flag("bordersync", "borderSync"),

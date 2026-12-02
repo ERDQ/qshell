@@ -66,7 +66,7 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: rootWindow.toggleBluetooth()
+                onClicked: rootWindow.tiles.toggleBluetooth()
             }
         }
         Rectangle {
@@ -91,7 +91,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: rootWindow.tileAlt("bt")      // opens blueman-manager
+                onClicked: rootWindow.tiles.tileAlt("bt")      // opens blueman-manager
             }
         }
         // >>> aula

@@ -52,7 +52,7 @@ Scope {
             brightnessText = softBrightness.toString();
             if (softBrightness < 100) applyBrightness(softBrightness);
         }
-        if (mod.host.nightLight) mod.host.nightInitTimer.start();
+        if (mod.host.tiles.nightLight) mod.host.tiles.nightInitTimer.start();
     }
 
     function applyBrightness(v) {
