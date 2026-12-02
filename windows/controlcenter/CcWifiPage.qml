@@ -4,7 +4,7 @@ import qs.data
 // ---------------------------------------------------------------------
 // CcWifiPage
 // Click a network: connected = disconnect, saved or open = connect, secured and new = password field. Right click on a saved network = forget it.
-// Backend: Core.qml > Core14SmallHelpers (nmcli). Needs NetworkManager.
+// Backend: services/WifiService.qml (nmcli). Needs NetworkManager.
 // ---------------------------------------------------------------------
 Item {
     id: self

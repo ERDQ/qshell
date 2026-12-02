@@ -558,7 +558,7 @@ QtObject {
                         fetchBin: rootWindow.fetch.fetchBinPath
                         shadeMode: rootWindow.fetch.fetchShadeOf(rootWindow.fetch.fetchShadeWidget)
                         maxFps: rootWindow.fetch.fetchFpsWidget
-                        // What the lock screen does with this widget (see fetchWidgetModes in Core17): the lock screen shows THIS fetch's frames
+                        // What the lock screen does with this widget (see fetchWidgetModes in services/FetchService.qml): the lock screen shows THIS fetch's frames
                         // and moves them from the widget's place to its own place and back ("taken": hidden here, but it keeps running, the
                         // process is never stopped or started again). Without a widget to take over ("stop") it is stopped while the lock covers it.
                         readonly property string lockMode: rootWindow.fetch.fetchWidgetModes[fetchWin.modelData.name] || ""

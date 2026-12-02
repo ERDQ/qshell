@@ -1,7 +1,7 @@
 import QtQuick
 
 // ---------------------------------------------------------------------
-// ShadowRings - soft drop shadow made of stacked rings around its parent (see shadowAlpha() in Core09).
+// ShadowRings - soft drop shadow made of stacked rings around its parent (see shadowAlpha() in services/EffectsService.qml).
 // Used behind the island, the notification cards and the Navidrome search panel, so every shadow looks the same.
 // Put it as a child of the shape that casts the shadow with `z: -1` and `anchors.fill: parent`.
 // Every ring starts 1 px BEHIND the edge of the shape (border.width = m + 1), so there is never a bright seam between shape and shadow.

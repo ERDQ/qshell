@@ -6,7 +6,7 @@ import qs.data
 // ---------------------------------------------------------------------
 // ModServerMonitor - the server watcher of Server mode: `ssh <target> podman ps` + ping + temperature / load every few seconds,
 // notifications when the server or a container goes down / comes back.
-// Created by Core.qml > Core11ServerMonitorSystem (Instantiator) ONLY while Server mode is on (Config > Connections); with it off this file is
+// Created by services/ServerService.qml (Instantiator) ONLY while Server mode is on (Config > Connections); with it off this file is
 // never loaded: no process, no timer. The state it fills (srvState, srvContainers, srvTemp ...) lives on `host` (rootWindow), because the
 // control center's Server tab and the island read it from there.
 // ---------------------------------------------------------------------

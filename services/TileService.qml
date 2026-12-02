@@ -129,7 +129,7 @@ Scope {
 
     Timer { id: nightInitTimer; interval: 900; repeat: false; onTriggered: mod.applyNightLight() }
 
-    // The shell has its own lock screen now (Overlays.qml > LockScreen, state in Core.qml > Core17LockClipboard): hyprlock is not used any more.
+    // The shell has its own lock screen now (windows/Overlays.qml > LockScreen, state in services/LockService.qml): hyprlock is not used any more.
     function lockScreen() {
         mod.host.screenLock.lockStart();
     }

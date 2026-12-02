@@ -8,28 +8,13 @@ import qs.modules
 import qs.services
 
 // =========================================================================
-//  Core.qml - shell state & logic, part 2 of 2 (extends CoreState.qml). shell.qml instantiates this type.
-//
-//  Parts in this file:
-//   Core08AnimationsPanelOpening
-//   Core09AnimationsPanelOpeningMore
-//   Core10DesktopWidgetPositions
-//   Core11ServerMonitorSystem
-//   Core12StartupAccentFile
-//   Core13WallpaperPickerBackend
-//   Core14SmallHelpers
-//   Core15ScreenHotPlug
-//   Core16UserOptions
-//   Core17LockClipboard
+//  Core.qml - the shell object (`rootWindow`), part 2 of 2: extends CoreState.qml; shell.qml instantiates this type.
+//  Holds animations and panel opening, startup watchers, the command FIFO and the user's options.
+//  A new feature goes into its own file in services/ and is listed at the end of this file.
 // =========================================================================
 CoreState {
     id: rootWindow
 
-    // #####################################################################
-    // #  PART 08 / Core08AnimationsPanelOpening
-    // #    [18] ANIMATIONS, PANEL OPENING, FONT & EFFECTS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias hyprReloadTimer: hyprReloadTimer
     property alias saveSoon: saveSoon
     property alias animPreviewTimer: animPreviewTimer
@@ -42,11 +27,6 @@ CoreState {
         }
     }
 
-    // =====================================================================
-    //  [18] ANIMATIONS, PANEL OPENING, FONT & EFFECTS
-    //       Animation presets and sliders, sequential open (island first, panel after),
-    //       font list and the blur / shadow settings.
-    // =====================================================================
     // ---- Animation settings ----
     // animPresetIdx: 0..4 = ready-made preset, -1 = Custom (animCustom, edited with the sliders on the right).
     // Touching any slider while a preset (or Hyprland sync) is active copies its values into Custom and switches to it.
@@ -277,10 +257,6 @@ CoreState {
         if (anyPanel && !panelOpen) { panelOpenTimer.stop(); panelOpen = true; }
     }
 
-    // #####################################################################
-    // #  PART 09 / Core09AnimationsPanelOpeningMore
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias panelOpenTimer: panelOpenTimer
     property alias panelHoldTimer: panelHoldTimer
 
@@ -330,46 +306,6 @@ CoreState {
     readonly property string uiFont: fonts.customFamily !== "" ? fonts.customFamily : (fonts.gtkFamily !== "" ? fonts.gtkFamily : "JetBrainsMono Nerd Font")
     readonly property string iconFont: "JetBrainsMono Nerd Font"
 
-    readonly property alias fonts: fontsService
-    FontService { id: fontsService; host: rootWindow }
-
-    readonly property alias effects: effectsService
-    EffectsService { id: effectsService; host: rootWindow }
-
-    // =====================================================================
-    //  [19] LAUNCHER EXTRAS
-    //       "> command" runs a shell command, "kill/ name" force-kills a program.
-    // =====================================================================
-
-    readonly property alias commands: commandsService
-    CommandService { id: commandsService; host: rootWindow }
-
-    // =====================================================================
-    //  [20] DESKTOP WIDGET POSITIONS
-    //       Per-widget offset, temporary move mode and show / hide state (Configuration > Widgets).
-    // =====================================================================
-    readonly property alias widgets: widgetsService
-    WidgetService { id: widgetsService; host: rootWindow }
-
-    // #####################################################################
-    // #  PART 11 / Core11ServerMonitorSystem
-    // #    [21] SERVER MONITOR & SYSTEM UPDATES
-    // #    [22] CPU MOOD, NOTIFICATION DETAIL & DESKTOP DOTS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
-
-    // =====================================================================
-    //  [21] SERVER MONITOR & SYSTEM UPDATES
-    //       ssh + podman watcher for the Server tab (with a grace period for restarting containers)
-    //       and the pacman update check / run.
-    // =====================================================================
-    readonly property alias server: serverService
-    ServerService { id: serverService; host: rootWindow }
-
-    // =====================================================================
-    //  [22] CPU MOOD, NOTIFICATION DETAIL & DESKTOP DOTS
-    //       Smoothed CPU face, the notification detail view and the workspace dots that fade in / out.
-    // =====================================================================
     // ---- Notification detail ----
     property var notifDetail: null
 
@@ -396,24 +332,14 @@ CoreState {
         }
     }
 
-    readonly property alias dots: dotsService
-    DotsService { id: dotsService; host: rootWindow }
-
-    // #####################################################################
-    // #  PART 12 / Core12StartupAccentFile
-    // #    [23] STARTUP, ACCENT FILE & APP WATCHERS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias accentFile: accentFile
     property alias appListProc: appListProc
     property alias saveUsageProc: saveUsageProc
     property alias accentReloadTimer: accentReloadTimer
 
-    // =====================================================================
-    //  [23] STARTUP, ACCENT FILE & APP WATCHERS
+    // ==== STARTUP, ACCENT FILE & APP WATCHERS ====
     //       Reads the last wallpaper, watches the wallpaper accent file, app usage counts,
     //       app / pipe watchers and the trigger-file poll.
-    // =====================================================================
     // On startup: the last selected image is read from the "qs_wallpaper_current" file;
     // it is written to currentWallpaper so that card starts selected in the picker.
     Process {
@@ -566,15 +492,6 @@ CoreState {
         }
     }
 
-    // ---- Wallpaper backend: services/WallpaperService.qml ----
-    readonly property alias wallpaper: wallpaperService
-    WallpaperService { id: wallpaperService; host: rootWindow }
-
-    // #####################################################################
-    // #  PART 14 / Core14SmallHelpers
-    // #    [25] SMALL HELPERS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias volumeProc: volumeProc
     property alias logoutProc: logoutProc
     property alias runProc: runProc
@@ -582,10 +499,8 @@ CoreState {
     property alias webProc: webProc
     property alias openFileProc: openFileProc
 
-    // =====================================================================
-    //  [25] SMALL HELPERS
+    // ==== SMALL HELPERS ====
     //       Folder listing, open file, logout, web search and the PulseAudio volume event monitor.
-    // =====================================================================
     Process {
         id: dirProc
         property string targetPath: "/"
@@ -827,56 +742,20 @@ CoreState {
         }
     }
 
-    // =====================================================================
-    //  [26] CLIPBOARD, BLUETOOTH, RECORDER, CAVA & STOPWATCH
-    //       Backends for the clipboard picker, Bluetooth tab, screen recorder, audio visualizer and timer tab.
-    // =====================================================================
-
     // Nerd Font glyph from a code point (keeps this block free of raw private-use characters)
     function glyph(cp) {
         var c = cp - 0x10000;
         return String.fromCharCode(0xD800 + (c >> 10), 0xDC00 + (c & 0x3FF));
     }
 
-    readonly property alias clipboard: clipboardService
-    ClipboardService { id: clipboardService; host: rootWindow }
-
-    // ---- Bluetooth, Wi-Fi, screen recorder: each owns its state and processes (Services.qml) ----
-    readonly property alias bluetooth: bluetoothService
-    readonly property alias wifi: wifiService
-    readonly property alias recorder: recorderService
-    readonly property alias cava: cavaService
-    readonly property alias stopwatch: stopwatchService
-    BluetoothService { id: bluetoothService; host: rootWindow }
-    WifiService { id: wifiService; host: rootWindow }
-    RecorderService { id: recorderService; host: rootWindow }
-    CavaService { id: cavaService; host: rootWindow }
-    StopwatchService { id: stopwatchService; host: rootWindow }
-
-    // #####################################################################
-    // #  PART 15 / Core15ScreenHotPlug
-    // #    [27] SCREEN HOT-PLUG
-    // #    [32] NAVIDROME PLAYER
-    // #    [33] SONG DOWNLOAD
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias screenRebuildTimer: screenRebuildTimer
     property alias wpPrevClear: wpPrevClear
-
-    // #####################################################################
-    // ##
-    // ##  PART 2 - WINDOWS
-    // ##  Everything that is drawn on screen: wallpaper, pickers, the island, desktop widgets.
-    // ##
-    // #####################################################################
 
     // Frees the old wallpaper texture once the new one has fully faded in
     Timer { id: wpPrevClear; interval: 200; repeat: false; onTriggered: rootWindow.wallpaperPrev = "" }
 
-    // =====================================================================
-    //  [27] SCREEN HOT-PLUG
+    // ==== SCREEN HOT-PLUG ====
     //       Rebuilds the layer-shell windows when a monitor is unplugged / plugged back in.
-    // =====================================================================
     // When a monitor is unplugged / plugged back in, the layer-shell windows of the wallpaper and the
     // desktop widgets can end up on a dead output. Instead of trusting Quickshell.screens directly, these
     // windows use screenModel: on every change it is emptied (all old windows are destroyed) and refilled
@@ -898,10 +777,8 @@ CoreState {
         onTriggered: rootWindow.screenModel = Quickshell.screens
     }
 
-    // =====================================================================
-    //  [32] NAVIDROME PLAYER
+    // ==== NAVIDROME PLAYER ====
     //       Playback backend; the tab UI is windows/controlcenter/NavidromeTab.qml.
-    // =====================================================================
     // Server / user / password live at the top of modules/Navidrome.qml
     // Created ONLY while Server mode is on (Config > Connections); with it off `navidrome` / `songDl` are null and nothing of them runs.
     // Everything that reads them checks for null (the tabs and the desktop widget are created only together with them).
@@ -914,10 +791,8 @@ CoreState {
     readonly property var navidrome: navidromeModule.object
     onNavidromeChanged: { if (navidrome) applyNavidromeServer(); }
 
-    // =====================================================================
-    //  [33] SONG DOWNLOAD
+    // ==== SONG DOWNLOAD ====
     //       Download backend; the tab UI is windows/controlcenter/SongDownloadTab.qml.
-    // =====================================================================
     // Server address lives at the top of modules/SongDownload.qml (talks to app.py)
     Instantiator {
         id: songDlModule
@@ -928,20 +803,9 @@ CoreState {
     readonly property var songDl: songDlModule.object
     onSongDlChanged: { if (songDl) applyNavidromeServer(); }
 
-    // #####################################################################
-    // #  PART 16 / Core16UserOptions
-    // #    [36] ISLAND OPTIONS   pill size (Config > Island), song change animation, connection addresses (Config > Connections)
-    // #####################################################################
-    // =====================================================================
-    //  [36] ISLAND OPTIONS
-    //       All of these are saved in ~/.config/qs-shell/config (see CoreState.qml > Core03SettingsFile) and edited in the Config window.
-    // =====================================================================
     // ---- main pill size (the small idle pill) ----
     property int pillWidth: 100          // 60 .. 260
     property int pillHeight: 34          // 26 .. 64
-
-    readonly property alias songSlide: songSlideService
-    SongSlideService { id: songSlideService; host: rootWindow }
 
     // ---- connection addresses (Config > Connections) ----
     // Server mode (Config > Connections), OFF by default: the Navidrome client, its tab, the desktop player widget, the Server tab and the
@@ -956,7 +820,7 @@ CoreState {
     // Web search ("?" in the launcher): the query is appended to this address
     property string searchUrl: "https://duckduckgo.com/?q="
 
-    // what the island plays (Server mode off): the player that playerctl follows, see musicTrackProc in Core.qml > Core14SmallHelpers
+    // what the island plays (Server mode off): the player that playerctl follows, see musicTrackProc in this file
     property string mprisTitle: ""
     property string mprisArtist: ""
     property string mprisArt: ""
@@ -997,7 +861,7 @@ CoreState {
 
     function applyNavidromeServer() {
         var s = navidromeServer.trim();
-        // both objects only exist while Server mode is on; they are applied again as soon as they are created (Core.qml > Core15ScreenHotPlug)
+        // both objects only exist while Server mode is on; they are applied again as soon as they are created (see the Navidrome section of this file)
         if (navidrome) {
             var changed = navidrome.server !== s || navidrome.user !== navidromeUser || navidrome.password !== navidromePass;
             navidrome.server = s;
@@ -1031,55 +895,9 @@ CoreState {
         saveSettings();
     }
 
-    // #####################################################################
-    // #  PART 17 / Core17LockClipboard
-    // #    [37] MATUGEN PALETTE   scheme type, the palette written by matugen (~/.cache/qs_matugen.json)
-    // #    [38] LOCK SCREEN       own lock screen (no hyprlock): idle timer, empty workspace, lock / unlock
-    // #    [39] CLIPBOARD LIST    how many entries the launcher shows for "clipboard"
-    // #####################################################################
-    // =====================================================================
-    //  [37] MATUGEN PALETTE
-    //       The wallpaper colors come from matugen now (scripts/wallpaper-colors.sh, run by applyWallpaperProc).
-    //       The accent is matugen's "primary"; the whole palette is kept in matugenColors for everything that wants more
-    //       than one color (lock screen shimmer, Config > Extras preview).
-    // =====================================================================
-    readonly property alias matugen: matugenService
-    MatugenService { id: matugenService; host: rootWindow }
-
-    readonly property alias hyprAnim: hyprAnimService
-    HyprAnimService { id: hyprAnimService; host: rootWindow }
-
-    readonly property alias backlight: backlightService
-    BrightnessService { id: backlightService; host: rootWindow }
-
-    readonly property alias phraseBook: phraseBookService
-    PhraseService { id: phraseBookService; host: rootWindow }
-
-    // ---- Screensaver lock and the fetch logo: services/LockService.qml, services/FetchService.qml ----
-    readonly property alias screenLock: lockService
-    readonly property alias fetch: fetchService
-    LockService { id: lockService; host: rootWindow }
-    FetchService { id: fetchService; host: rootWindow }
-
-    // ---- Missing program warnings: services/DepsService.qml ----
-    readonly property alias deps: depsService
-    DepsService { id: depsService; host: rootWindow }
-
     // The control center item (a MouseArea) that has the KEYBOARD focus, or null (set by windows/controlcenter/CcKeyboard.qml; the tabs use it to draw a ring)
     property var ccFocusItem: null
 
-    // =====================================================================
-    //  [39] CLIPBOARD LIST
-    //       Type "clipboard" in the launcher: the newest clipLauncherCount copied texts (history itself: Core.qml > Core14SmallHelpers,
-    //       it keeps up to clipMax entries). Config > Extras.
-    // =====================================================================
-    // #####################################################################
-    // #  PART 18 / memory housekeeping
-    // #    Qt frees JS garbage lazily, so after a long session (lots of browsing, hours of music) the shell keeps hundreds of MB it no longer uses.
-    // #    This runs the garbage collector a few seconds after a panel (launcher, control center,
-    // #    config ...) closes, which is when the big lists and pages have just been dropped (no repeating timer: nothing runs while the shell is idle).
-    // #    `echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo` does it on demand.
-    // #####################################################################
     function memTrim() {
         if (anyMenuVisible || configVisible || wallpaperPickerVisible || screenLock.lockActive || screenLock.lockUiUp) return;
         if (typeof gc === "function") gc();
@@ -1091,4 +909,49 @@ CoreState {
         function onConfigVisibleChanged() { if (!rootWindow.configVisible) memTrimSoon.restart(); }
         function onWallpaperPickerVisibleChanged() { if (!rootWindow.wallpaperPickerVisible) memTrimSoon.restart(); }
     }
+
+    // ---- services (services/*.qml), reached as rootWindow.<name>.<member> ----
+    readonly property alias fonts: fontsService
+    readonly property alias effects: effectsService
+    readonly property alias commands: commandsService
+    readonly property alias widgets: widgetsService
+    readonly property alias server: serverService
+    readonly property alias dots: dotsService
+    readonly property alias wallpaper: wallpaperService
+    readonly property alias clipboard: clipboardService
+    readonly property alias bluetooth: bluetoothService
+    readonly property alias wifi: wifiService
+    readonly property alias recorder: recorderService
+    readonly property alias cava: cavaService
+    readonly property alias stopwatch: stopwatchService
+    readonly property alias songSlide: songSlideService
+    readonly property alias matugen: matugenService
+    readonly property alias hyprAnim: hyprAnimService
+    readonly property alias backlight: backlightService
+    readonly property alias phraseBook: phraseBookService
+    readonly property alias screenLock: lockService
+    readonly property alias fetch: fetchService
+    readonly property alias deps: depsService
+
+    FontService { id: fontsService; host: rootWindow }
+    EffectsService { id: effectsService; host: rootWindow }
+    CommandService { id: commandsService; host: rootWindow }
+    WidgetService { id: widgetsService; host: rootWindow }
+    ServerService { id: serverService; host: rootWindow }
+    DotsService { id: dotsService; host: rootWindow }
+    WallpaperService { id: wallpaperService; host: rootWindow }
+    ClipboardService { id: clipboardService; host: rootWindow }
+    BluetoothService { id: bluetoothService; host: rootWindow }
+    WifiService { id: wifiService; host: rootWindow }
+    RecorderService { id: recorderService; host: rootWindow }
+    CavaService { id: cavaService; host: rootWindow }
+    StopwatchService { id: stopwatchService; host: rootWindow }
+    SongSlideService { id: songSlideService; host: rootWindow }
+    MatugenService { id: matugenService; host: rootWindow }
+    HyprAnimService { id: hyprAnimService; host: rootWindow }
+    BrightnessService { id: backlightService; host: rootWindow }
+    PhraseService { id: phraseBookService; host: rootWindow }
+    LockService { id: lockService; host: rootWindow }
+    FetchService { id: fetchService; host: rootWindow }
+    DepsService { id: depsService; host: rootWindow }
 }

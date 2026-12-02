@@ -101,7 +101,7 @@ Scope {
 
     property bool dnd: false
 
-    // toasts that arrived while the lock screen was up; shown by flushHeld() (see Core.qml > lockHoldsToasts)
+    // toasts that arrived while the lock screen was up; shown by flushHeld() (see services/LockService.qml > lockHoldsToasts)
     property var pending: []
 
     // Notifications that only report something the shell itself just did ("Font changed", "Folder selected", ...): they are shown

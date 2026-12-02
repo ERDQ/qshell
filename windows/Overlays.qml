@@ -26,9 +26,9 @@ QtObject {
     // =====================================================================
     //  [28] VIDEO WALLPAPER WINDOW
     //       Image wallpapers are NOT drawn by Quickshell any more: awww (the renamed swww) does it, a tiny daemon with about
-    //       2.5 MB of memory (Core.qml > Core13WallpaperPickerBackend: awwwSet, scripts/wallpaper-awww.sh). Before, a full screen Qt window held the
+    //       2.5 MB of memory (services/WallpaperService.qml, scripts/wallpaper-awww.sh). Before, a full screen Qt window held the
     //       decoded picture (and the previous one) in memory all the time.
-    //       (With mpvpaper installed the video is played by that program instead, see Core.qml > Core13WallpaperPickerBackend; this window is then never created.)
+    //       (With mpvpaper installed the video is played by that program instead, see services/WallpaperService.qml; this window is then never created.)
     //       This window only exists while an mp4 wallpaper is applied and the built-in player is used: it shows the still frame first, then the video
     //       (VideoWallpaper.qml, loaded lazily so the shell still starts without Qt Multimedia). Otherwise it is not mapped at all.
     // =====================================================================
@@ -600,11 +600,11 @@ QtObject {
     // LockScreen - the shell's own lock screen (replaces hyprlock).
     // =====================================================================
     //  [40] LOCK SCREEN
-    //       Covers every screen while rootWindow.screenLock.lockActive is true (state + idle timer + FIFO: Core.qml > Core17LockClipboard).
+    //       Covers every screen while rootWindow.screenLock.lockActive is true (state + idle timer + FIFO: services/LockService.qml).
     //       No password: a click, a tap or any key opens it again.
     //
     //       Two windows per screen: a background window (layer Top: wallpaper + blur) and a foreground window (layer Overlay: the clock and
-    //       ALL input). The island is raised to Overlay while the lock UI is up, so the REAL pill is drawn between them (Core17: lockPillUp).
+    //       ALL input). The island is raised to Overlay while the lock UI is up, so the REAL pill is drawn between them (LockService: lockPillUp).
     //       With a fullscreen window the background is on Overlay (it has to cover it) and the pill is below it.
     //
     //       The pill: it opens when the lock starts (if it was hidden); the lock waits for its opening animation + 70 ms, then the clock leaves

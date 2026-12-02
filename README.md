@@ -152,9 +152,9 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | Path | What is in it |
 |---|---|
 | `shell.qml` | Entry point: creates the state object and every window (the order matters for layer-shell stacking). |
-| `core/` | `CoreState.qml` and `Core.qml` (extends it): the shell object (`rootWindow`) with its state and logic. |
+| `core/` | `CoreState.qml` and `Core.qml` (extends it): the shell object (`rootWindow`) with the shared state; each `services/` file is listed at their end. |
 | `data/` | Singletons `Data` (scripts, presets, tables, labels) and `I18n` (`I18n.tr()` and the Turkish table). |
-| `services/` | Always-on services, one per file, reached as `rootWindow.<service>`. |
+| `services/` | One job per file, reached as `rootWindow.<name>`: launcher, notifications, wallpaper, screensaver, volume, brightness, Wi-Fi, Bluetooth, clipboard, quick tiles, server, widgets, fonts, effects and so on. |
 | `modules/` | Optional engines, one per file, created only while their switch is on. |
 | `windows/` | `IslandWindow`, `Desktop` (desktop widgets), `Overlays` (wallpaper, pickers, screensaver), `VideoWallpaper` (loaded lazily). |
 | `windows/controlcenter/` | The control center panel and one file per tab. |
@@ -165,8 +165,6 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | `docs/` | Screenshots. |
 | `tests/` | `check.sh`: syntax, translations and the keyboard-free build; GitHub runs it on every push. |
 | `install.sh` | Installer. |
-
-Some comments still use older names: `Services.qml > X` is `services/X.qml`, `Modules.qml > X` is `modules/X.qml`, `Core01...Core17` are parts of `core/`.
 
 ## Credits
 

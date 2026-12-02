@@ -8,33 +8,15 @@ import qs.modules
 import qs.services
 
 // =========================================================================
-//  CoreState.qml - shell state & logic, part 1 of 2 (the base of Core.qml)
-//
-//  The shell's state, settings and backends are ONE object (`rootWindow`) that used to be split over a chain of 18 files, each extending
-//  the one before it. The chain is now two files: this one (constants, theme, settings file, live status, control center backends,
-//  launcher) and Core.qml (animations, widget positions, wallpaper backend, helpers, hot-plug, options, lock / clipboard).
-//  Everything stays a member of `rootWindow`, so rootWindow.<name> works from every window as before.
-//
-//  Parts in this file:
-//   CoreConstants
-//   Core01ThemeTokens
-//   Core02KittyColorSync
-//   Core03SettingsFile
-//   Core04LiveStatus
-//   Core05LiveStatusMore
-//   Core06ControlCenterBackends
-//   Core07Launcher
-//
-//  Optional engines (modules/) are created from here with an Instantiator, only while their switch is on.
+//  CoreState.qml - the shell object (`rootWindow`), part 1 of 2: the base of Core.qml.
+//  Holds the state that many windows share (theme colours, open panels, live status) and connects the services.
+//  Anything with a job of its own belongs in services/ (always on) or modules/ (only while its switch is on).
 // =========================================================================
 Scope {
 
-    // #####################################################################
-    // #  PART 00 / CoreConstants
-    // #####################################################################
     id: rootWindow
 
-    // ---- constants that live in Data.qml > Scripts / Data.qml > Presets / Data.qml > Strings (kept as root properties, so rootWindow.<name> / host.<name> still work) ----
+    // ---- constants from data/Data.qml, kept as root properties so rootWindow.<name> / host.<name> work ----
     readonly property var _dayNames: Data._dayNames
     readonly property var kbColorModes: Data.kbColorModes   // aula
     readonly property var kbModeList: Data.kbModeList   // aula
@@ -72,25 +54,14 @@ Scope {
     readonly property var moodLabels: Data.moodLabels
     readonly property var moodColors: Data.moodColors
 
-    // #####################################################################
-    // #  PART 01 / Core01ThemeTokens
-    // #    [01] THEME TOKENS
-    // #    [02] WALLPAPER & PICKER STATE
-    // #    [03] LAUNCHER CALCULATOR
-    // #    [04] SHELL TRIGGERS & FULLSCREEN GUARD
-    // #    [05] SHARED UI STATE
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias scanWallpaperDirsProc: scanWallpaperDirsProc
     property alias fullscreenDebounce: fullscreenDebounce
     property alias fullscreenProc: fullscreenProc
     property alias refocusProc: refocusProc
 
-    // =====================================================================
-    //  [01] THEME TOKENS
+    // ==== THEME TOKENS ====
     //       Background, text and accent colors, corner radii and font sizes that every part of the UI reads.
     //       Changed from Configuration > Colors / Themes / Auto (see sections 9 and 10).
-    // =====================================================================
     // Island background color. Change bgHex to modify it (control panel > Colors)
     property string bgHex: "#000000"
 
@@ -150,10 +121,8 @@ Scope {
 
     property color themeMuted: Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, 0.5)
 
-    // =====================================================================
-    //  [02] WALLPAPER & PICKER STATE
+    // ==== WALLPAPER & PICKER STATE ====
     //       Picker visibility and filters, wallpaper folders, the image currently shown on the desktop.
-    // =====================================================================
     property string dayText: "..."
 
     property bool wallpaperPickerVisible: false
@@ -180,7 +149,7 @@ Scope {
     readonly property string homeDir: Quickshell.env("HOME")
 
     // All settings made in the Config window live in ONE file: ~/.config/qs-shell/config  (key=value lines, mode 600).
-    // Older versions kept it in ~/.cache/qs_settings: that file is moved here on the first start (see CoreState.qml > Core03SettingsFile).
+    // Older versions kept it in ~/.cache/qs_settings: that file is moved here on the first start (see the settings file section below).
     readonly property string settingsDir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/qs-shell"
     readonly property string settingsPath: settingsDir + "/config"
 
@@ -230,18 +199,9 @@ Scope {
 
     property bool islandExpandedByShortcut: false
 
-    // =====================================================================
-    //  [03] LAUNCHER CALCULATOR
-    //       safeEval(): small expression parser behind the math results typed into the launcher.
-    // =====================================================================
-    readonly property alias launcher: launcherService
-    LauncherService { id: launcherService; host: rootWindow }
-
-    // =====================================================================
-    //  [04] SHELL TRIGGERS & FULLSCREEN GUARD
+    // ==== SHELL TRIGGERS & FULLSCREEN GUARD ====
     //       Island toggle trigger file, focus helper and the fullscreen guard
     //       (panel shortcuts are ignored while a window is fullscreen).
-    // =====================================================================
     Process {
         id: refocusProc
         command: ["bash", "-c",
@@ -302,10 +262,8 @@ Scope {
         }
     }
 
-    // =====================================================================
-    //  [05] SHARED UI STATE
+    // ==== SHARED UI STATE ====
     //       Which panels are open, launcher data, brightness / appearance flags and the settingsLoaded gate.
-    // =====================================================================
     property bool launcherVisible: false
 
     property string launcherMode: "app"
@@ -368,33 +326,15 @@ Scope {
     }
  
 
-    // #####################################################################
-    // #  PART 02 / Core02KittyColorSync
-    // #    [06] KITTY COLOR SYNC
-    // #    [07] KEYBOARD - Aula F75 Max backlight   // aula
-    // #    [10] WALLPAPER COLORS & THEME SELECTION
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias borderDebounce: borderDebounce
     property alias borderProc: borderProc
     property alias borderRestoreProc: borderRestoreProc
 
-    // =====================================================================
-    //  [06] KITTY COLOR SYNC
-    //       Recolors kitty terminals from the accent color. The accent is darkened (kittyDimPct) and its brightness
-    //       is capped (kittyMaxLum) so the terminal never looks lighter than the dark island / wallpaper around it.
-    //       Triggered (debounced) by onThemeAccentChanged at the top.
-    // =====================================================================
-    readonly property alias kitty: kittyService
-    KittyService { id: kittyService; host: rootWindow }
-
     // >>> aula
-    // =====================================================================
-    //  [07] KEYBOARD - Aula F75 Max backlight
+    // ==== KEYBOARD - Aula F75 Max backlight ====
     //       Color source (off / theme / wallpaper), 17 selectable effects, 250-color palette,
     //       one send queue to the dongle and battery polling.
     //       UI: Keyboard tab and Configuration > Auto > Keyboard colors. Needs ~/.local/bin/aula-rgb.
-    // =====================================================================
     readonly property alias aula: aulaService
     AulaService { id: aulaService; host: rootWindow }
 
@@ -418,11 +358,6 @@ Scope {
 
     readonly property var bgPresets: mergePalettes(bgBase, accentBase)
 
-    // =====================================================================
-    //  [10] WALLPAPER COLORS & THEME SELECTION
-    //       colorMode (off / accent / background / both), colors derived from the wallpaper,
-    //       manual picks and applyTheme().
-    // =====================================================================
     // ---- Wallpaper colors: accent and/or background can follow the wallpaper (4 combinations) ----
     readonly property int colorMode: (accentAuto ? 1 : 0) + (bgAuto ? 2 : 0)   // 0 off, 1 accent, 2 background, 3 both
 
@@ -521,17 +456,8 @@ Scope {
     // themeAccent animates for 600 ms: only send once it has settled
     Timer { id: borderDebounce; interval: 300; repeat: false; onTriggered: rootWindow.applyBorderColor() }
 
-    // #####################################################################
-    // #  PART 03 / Core03SettingsFile
-    // #    [11] SETTINGS FILE
-    // #    [12] BRIGHTNESS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
-
-    // =====================================================================
-    //  [11] SETTINGS FILE
+    // ==== SETTINGS FILE ====
     //       Saving and loading is services/SettingsService.qml (one table line per setting). What the shell does once the file is read is here.
-    // =====================================================================
     SettingsService {
         id: settingsService
         host: rootWindow
@@ -619,25 +545,14 @@ Scope {
         }
     }
 
-    // =====================================================================
-    //  [13] NOTIFICATIONS, TOASTS & OSD
+    // ==== NOTIFICATIONS, TOASTS & OSD ====
     //       Notification server with fallback monitor, history, toast stack with timers, DND
     //       and the volume / brightness OSD.
-    // =====================================================================
-
-    // ---- Notifications live in services/NotificationService.qml. pushNotification() stays here: the whole shell calls it. ----
-    readonly property alias notifications: notificationService
-    NotificationService { id: notificationService; host: rootWindow }
 
     function pushNotification(app, summary, body, crit) { notifications.push(app, summary, body, crit); }
 
     function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
-    // #####################################################################
-    // #  PART 04 / Core04LiveStatus
-    // #    [14] LIVE STATUS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias transientReadyTimer: transientReadyTimer
     property alias expandHoldTimer: expandHoldTimer
     property alias expandReadyTimer: expandReadyTimer
@@ -725,10 +640,6 @@ Scope {
 
     Timer { id: osdTimer; interval: 1400; repeat: false; onTriggered: rootWindow.osdVisible = false }
 
-    // =====================================================================
-    //  [14] LIVE STATUS
-    //       Workspaces, clock, media state, action queue, Wi-Fi / Bluetooth state and CPU / RAM / GPU usage.
-    // =====================================================================
     // ---- Workspaces: occupied ones in Hyprland (excluding special workspaces), sorted ----
     readonly property var workspaceIds: {
         var v = Hyprland.workspaces.values;
@@ -759,15 +670,6 @@ Scope {
         }
     }
 
-    readonly property alias winTrack: winTrackService
-    WindowService { id: winTrackService; host: rootWindow }
-
-    // ---- Weather and system numbers: services/WeatherService.qml, services/SystemStatsService.qml ----
-    readonly property alias weather: weatherService
-    readonly property alias sysStats: sysStatsService
-    WeatherService { id: weatherService; host: rootWindow }
-    SystemStatsService { id: sysStatsService; host: rootWindow }
-
     // ---- Media state (tracked continuously for the island indicator) ----
     property string mediaStatus: ""
 
@@ -787,10 +689,6 @@ Scope {
 
     property bool actionBusy: false
 
-    // #####################################################################
-    // #  PART 05 / Core05LiveStatusMore
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias actionProc: actionProc
     property alias ccStatusProc: ccStatusProc
     property alias ccResetTimer: ccResetTimer
@@ -887,45 +785,18 @@ Scope {
         }
     }
 
-    // #####################################################################
-    // #  PART 06 / Core06ControlCenterBackends
-    // #    [15] CONTROL CENTER BACKENDS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
     property alias appRefreshDebounce: appRefreshDebounce
 
-    // =====================================================================
-    //  [15] CONTROL CENTER BACKENDS
-    //       Phrases tab data, volume control, quick-setting tiles (Wi-Fi, Bluetooth, night light ...) and power menu entries.
-    // =====================================================================
-    // ---- Volume ----
-    readonly property alias volume: volumeService
-    VolumeService { id: volumeService; host: rootWindow }
+    // ==== APP LIST WATCHING ====
 
     // App list: /usr/bin change events arrive in bursts; merge them and scan once
     property real appListScanMs: 0
 
     Timer { id: appRefreshDebounce; interval: 1500; repeat: false; onTriggered: appListProc.running = true }
 
-    readonly property alias tiles: tilesService
-    TileService { id: tilesService; host: rootWindow }
-
-    // #####################################################################
-    // #  PART 07 / Core07Launcher
-    // #    [16] LAUNCHER
-    // #    [17] CONTROL CENTER TABS
-    // #####################################################################
-    // ids of objects in this file that other files refer to by name
-
-    // =====================================================================
-    //  [16] LAUNCHER
-    //       Query handling, app list with usage ordering and result ranking (matchScore).
-    // =====================================================================
-    // =====================================================================
-    //  [17] CONTROL CENTER TABS
+    // ==== CONTROL CENTER TABS ====
     //       Top tabs and sub tabs (Configuration / Navidrome / Keyboard), page selection,
     //       tab search from the launcher (\) and openCcTab().
-    // =====================================================================
     property string ccTab: "main"     // "main" | "sys" | "bt" | "sw" | "server" | "nd" | "phr"
 
     property string cfgSub: "fx"      // page shown in the Config window: fx | colors | auto | themes | anim | font | wp | widgets
@@ -1025,4 +896,23 @@ Scope {
         if (ccPage === "nd" && navidrome) navidrome.ensureLoaded();
         // (the System tab shows the output of fetch now, see windows/controlcenter/CcSystemPage.qml: nothing to prepare here)
     }
+
+    // ---- services (services/*.qml), reached as rootWindow.<name>.<member> ----
+    readonly property alias launcher: launcherService
+    readonly property alias kitty: kittyService
+    readonly property alias notifications: notificationService
+    readonly property alias winTrack: winTrackService
+    readonly property alias weather: weatherService
+    readonly property alias sysStats: sysStatsService
+    readonly property alias volume: volumeService
+    readonly property alias tiles: tilesService
+
+    LauncherService { id: launcherService; host: rootWindow }
+    KittyService { id: kittyService; host: rootWindow }
+    NotificationService { id: notificationService; host: rootWindow }
+    WindowService { id: winTrackService; host: rootWindow }
+    WeatherService { id: weatherService; host: rootWindow }
+    SystemStatsService { id: sysStatsService; host: rootWindow }
+    VolumeService { id: volumeService; host: rootWindow }
+    TileService { id: tilesService; host: rootWindow }
 }

@@ -54,7 +54,7 @@ Scope {
     // While the lock screen is up, opening or closing, NO toast is shown (the pill belongs to the lock screen's clock). Notifications that
     // arrive meanwhile wait in notifications.pending (they are already in the control center's list) and are shown 20 ms after the closing
     // animation is over. The pill stays out until then (lockToastWait, see IslandWindow.qml), so it does not close and open again.
-    // The volume / brightness indicator is NOT queued: it is simply not shown in that time (CoreState.qml > Core04LiveStatus: showOsdFor).
+    // The volume / brightness indicator is NOT queued: it is simply not shown in that time (core/CoreState.qml: showOsdFor).
     readonly property bool lockHoldsToasts: lockActive || lockUiUp || lockToastGraceTimer.running
     readonly property bool lockToastWait: mod.host.notifications.pending.length > 0 && !lockActive
 
@@ -145,7 +145,7 @@ Scope {
                 if (cmd === "LOCK" || cmd === "SCREENSAVER") { if (mod.lockActive) mod.lockStop(); else mod.lockStart(); }
                 else if (cmd === "UNLOCK") mod.lockStop();
                 else if (cmd === "TOGGLE" || cmd === "TOGGLE_LOCK") { if (mod.lockActive) mod.lockStop(); else mod.lockStart(); }
-                else mod.host.mediaFifo(cmd);          // MEDIA_PAUSE, MEDIA_PLAY, ... also work while locked (see Core.qml > Core14SmallHelpers)
+                else mod.host.mediaFifo(cmd);          // MEDIA_PAUSE, MEDIA_PLAY, ... also work while locked (see core/Core.qml: mediaFifo)
             }
         }
     }

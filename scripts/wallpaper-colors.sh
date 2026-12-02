@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # wallpaper-colors.sh
-# Wallpaper colors with matugen (Material You). Runs when a wallpaper is applied (Core.qml > Core13WallpaperPickerBackend) and when the scheme type changes.
+# Wallpaper colors with matugen (Material You). Runs when a wallpaper is applied (services/WallpaperService.qml) and when the scheme type changes.
 # Writes ~/.cache/qs_matugen.json (flat palette: primary, surface, ...) and ~/.cache/qs_theme_accent (= primary, watched by the shell).
 # Env: TARGET_FILE, MG_MODE (dark/light), MG_SCHEME (scheme-*), MG_TEMPLATES (1 = also render ~/.config/matugen/config.toml)
 d="${XDG_RUNTIME_DIR:-$HOME/.cache}/qs-shell"; mkdir -p -m 700 "$d"

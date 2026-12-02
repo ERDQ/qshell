@@ -4,7 +4,7 @@ import Quickshell.Io
 
 // ---------------------------------------------------------------------
 // ModKeyboard - backend of the Aula F75 Max backlight (needs ~/.local/bin/aula-rgb and the 2.4G dongle).
-// Created by CoreState.qml > Core02KittyColorSync (Instantiator) ONLY while the keyboard feature is on (Config > Extras, rootWindow.aula.kbEnabled).
+// Created by services/AulaService.qml (Instantiator) ONLY while the keyboard feature is on (Config > Extras, rootWindow.aula.kbEnabled).
 // With it off this file is never loaded: no process, no timer, no connection to the shell's colors.
 // What stays on `host` (rootWindow), because the Keyboard tab, the Config pages and the settings file use it: kbEnabled, kbColorMode,
 // kbManualHex, kbMode, kbBattery, kbCurrentHex, kbColorArgs() and the setKb* functions.

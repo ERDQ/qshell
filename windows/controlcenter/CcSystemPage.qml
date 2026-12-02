@@ -7,7 +7,7 @@ import qs.widgets
 // CcSystemPage
 // Control center > "fetch" tab (id "sys"): the output of fetch (https://github.com/areofyl/fetch): the distro logo as a spinning 3D relief
 // with live system info. The drawing / running is in widgets/FetchView.qml (shared with the lock screen); this file is the frame around it and the
-// "not installed" help. The binary is searched once at start by Core.qml > Core17LockClipboard (rootWindow.fetch.fetchBinPath). The logo size is a
+// "not installed" help. The binary is searched once at start by services/FetchService.qml (rootWindow.fetch.fetchBinPath). The logo size is a
 // setting: Config > Extras > "fetch logo size (System tab)".
 // ---------------------------------------------------------------------
 Item {
