@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgFetchShade    (was CfgFetchShade.qml)
+// CfgFetchShade
 //   Default  = no flag is sent: fetch uses its own config (~/.config/fetch/config, shading_mode=) or its ascii ramp
 //   ASCII    = characters  . , - ~ : ; = ! * # $ @   (fetch --shading-mode ascii)
 //   Blocks   = sub cell blocks, 2x2 per character, smoother edges  (fetch --shading-mode blocks)

@@ -1,13 +1,7 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 
 // ---------------------------------------------------------------------
-// RollingClock - the clock text with the same digit animation as the clock in the island pill (IslandWindow.qml > IslandClock):    (was RollingClock.qml)
+// RollingClock - the clock text with the same digit animation as the clock in the island pill (IslandWindow.qml > IslandClock):
 // when a digit changes, the old one rolls up and out while the new one comes in from below.
 // Used by the lock screen (once as the small pill-sized clock, once as the big one).
 // ---------------------------------------------------------------------

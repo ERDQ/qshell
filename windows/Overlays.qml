@@ -1,11 +1,8 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
-import Quickshell.Io
 import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 import qs.widgets
 
@@ -25,7 +22,7 @@ QtObject {
     //  COMPONENTS OF THIS FILE (inline components, declared below)
     // =========================================================================
     // ---------------------------------------------------------------------
-    // WallpaperWindow - mp4 (video) wallpaper window.    (was WallpaperWindow.qml)
+    // WallpaperWindow - mp4 (video) wallpaper window.
     // =====================================================================
     //  [28] VIDEO WALLPAPER WINDOW
     //       Image wallpapers are NOT drawn by Quickshell any more: awww (the renamed swww) does it, a tiny daemon with about
@@ -77,7 +74,7 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // WallpaperPicker - Wallpaper picker overlay.    (was WallpaperPicker.qml)
+    // WallpaperPicker - Wallpaper picker overlay.
     // =====================================================================
     //  [29] WALLPAPER PICKER WINDOW
     //       Slanted strips in the center of the screen.
@@ -333,7 +330,7 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // ClipboardPicker - Clipboard history picker overlay.    (was ClipboardPicker.qml)
+    // ClipboardPicker - Clipboard history picker overlay.
     // =====================================================================
     //  [31] CLIPBOARD PICKER WINDOW
     //       History list with filter box.
@@ -600,7 +597,7 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // LockScreen - the shell's own lock screen (replaces hyprlock).    (was LockScreen.qml)
+    // LockScreen - the shell's own lock screen (replaces hyprlock).
     // =====================================================================
     //  [40] LOCK SCREEN
     //       Covers every screen while rootWindow.screenLock.lockActive is true (state + idle timer + FIFO: Core.qml > Core17LockClipboard).

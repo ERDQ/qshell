@@ -1,14 +1,9 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// FetchView - shows the output of "fetch" (https://github.com/areofyl/fetch): the distro logo as a spinning 3D relief    (was FetchView.qml)
+// FetchView - shows the output of "fetch" (https://github.com/areofyl/fetch): the distro logo as a spinning 3D relief
 // (and, unless noInfo, the system info next to it). Used by the control center's fetch tab (windows/controlcenter/CcSystemPage.qml) and by the lock screen
 // (Overlays.qml > LockScreen, logo only).
 //

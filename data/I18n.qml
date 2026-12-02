@@ -14,7 +14,7 @@ Singleton {
     id: root
 
     // #####################################################################
-    // #  I18n  (was I18n.qml)
+    // #  I18n
     // Real Qt qsTr() needs compiled .qm files and a QTranslator, which Quickshell does not expose to QML. This singleton does the same job:
     //   I18n.tr("English text")        -> the text in the active language (falls back to the English text when no translation exists)
     //   I18n.fmt("Hello %1", name)     -> same, with %1 %2 ... replaced
@@ -49,7 +49,7 @@ Singleton {
     }
 
     // #####################################################################
-    // #  I18nTr  (was I18nTr.qml)
+    // #  I18nTr
     // A text without an entry is shown in English. To translate a new text: add one line here.
     // #####################################################################
     readonly property var table: ({

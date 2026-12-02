@@ -1,30 +1,9 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 
 // =========================================================================
-//  ControlCenter.qml - the control center inside the island (was IslandControlCenter.qml). This file is the panel itself,
-//  the tabs / pages below it are inline components that used to be files of their own.
-//  Components in this file:
-//   CcTopStrip
-//   CcSubStrip
-//   CcMainPage
-//   CcNotifDetail
-//   CcSystemPage
-//   CcWifiPage
-//   CcBluetoothPage
-//   CcPhrasesPage
-//   CcStopwatchPage
-//   CcServerPage
-//   CcKeyboard
-//   NavidromeTab
-//   SongDownloadTab
+//  ControlCenter.qml - the control center inside the island (part of IslandWindow.qml). This file is the panel itself;
+//  the top strips, every tab and the keyboard navigation (CcKeyboard.qml) are files of their own in this folder.
 // =========================================================================
-// ControlCenter.qml - part of IslandWindow.qml
 Item {
     id: self
     required property var rootWindow

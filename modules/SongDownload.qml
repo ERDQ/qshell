@@ -1,11 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
 
 // ---------------------------------------------------------------------
-// SongDownload    (was SongDownload.qml)
+// SongDownload
 // Talks to app.py (Flask) on the server. Lives at the root of shell.qml, like modules/Navidrome.qml,
 // so the running download / log survive switching tabs or screens.
 // ---------------------------------------------------------------------

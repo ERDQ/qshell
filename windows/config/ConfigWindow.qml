@@ -1,39 +1,10 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 
 // =========================================================================
-//  ConfigWindow.qml - the Configuration window. This file is the window, the pages and controls below it are inline components
-//  that used to be files of their own (Cfg*.qml).
-//  Components in this file:
-//   CfgToggleRow
-//   CfgButton
-//   CfgConnField
-//   CfgHeader
-//   CfgSidebar
-//   CfgGeneral
-//   CfgThemes
-//   CfgColors
-//   CfgAnimations
-//   CfgEffects
-//   CfgIsland
-//   CfgFont
-//   CfgVideoBackend
-//   CfgWallpaper
-//   CfgAuto
-//   CfgKbColors   // aula
-//   CfgFetchColor
-//   CfgFetchFps
-//   CfgFetchShade
-//   CfgExtras
-//   CfgConnections
-//   CfgPages
+//  ConfigWindow.qml - the Configuration window (FloatingWindow, loaded only while it is open).
+//  Every page and shared control is a file of its own in this folder (Cfg*.qml).
 // =========================================================================
-// ConfigWindow.qml - Configuration window (FloatingWindow, loaded only while it is open).
 // =====================================================================
 //  [35] CONFIG WINDOW
 //       A normal-looking app window living inside shell.qml. Open it by typing "config" in the launcher.

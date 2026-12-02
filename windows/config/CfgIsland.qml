@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgIsland    (was CfgIsland.qml)
+// CfgIsland
 // Config > Island: size of the main pill, and the song change animation (speed + fade).
 // ---------------------------------------------------------------------
 Row {

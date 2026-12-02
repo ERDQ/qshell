@@ -1,10 +1,7 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
-import Quickshell.Io
 import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 import qs.widgets
 
@@ -25,7 +22,7 @@ QtObject {
     // namespace only: this file is never instantiated itself, its components are used as Desktop.<Name>
 
     // ---------------------------------------------------------------------
-    // DesktopWidget    (was DesktopWidget.qml)
+    // DesktopWidget
     // Reusable desktop widget window. Put it in the same folder as shell.qml.
     //
     //  - Fixed mode  : a small window just big enough for the widget (and its right-click menu).
@@ -259,7 +256,7 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // NavidromeWidget    (was NavidromeWidget.qml)
+    // NavidromeWidget
     // Content of the "music" desktop widget (cover, title/artist, elapsed / remaining time).
     // Used inside DesktopWidget { widgetId: "music" } in shell.qml. Click the cover = play / pause.
     // ---------------------------------------------------------------------
@@ -426,7 +423,7 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // DesktopWidgetsInfo - Desktop widgets: date, clock, music and the other text widgets.    (was DesktopWidgetsInfo.qml)
+    // DesktopWidgetsInfo - Desktop widgets: date, clock, music and the other text widgets.
     // ---------------------------------------------------------------------
     component DesktopWidgetsInfo: Scope {
         id: vroot
@@ -603,7 +600,7 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // DesktopWidgetsGauges - Desktop widgets: CPU / RAM / GPU gauges.    (was DesktopWidgetsGauges.qml)
+    // DesktopWidgetsGauges - Desktop widgets: CPU / RAM / GPU gauges.
     // ---------------------------------------------------------------------
     component DesktopWidgetsGauges: Scope {
         id: vroot

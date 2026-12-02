@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgVideoBackend    (was CfgVideoBackend.qml)
+// CfgVideoBackend
 //   Auto     = mpvpaper when it is installed, otherwise the built-in player
 //   Built-in = Qt Multimedia inside the shell (grows the shell by hundreds of MB that are only freed by restarting it)
 //   mpvpaper = separate process: GPU decoding, pauses while covered, all memory returns to the system when it stops

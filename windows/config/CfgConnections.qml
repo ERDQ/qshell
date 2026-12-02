@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgConnections    (was CfgConnections.qml)
+// CfgConnections
 // Config > Connections: server mode and the addresses the shell talks to (nothing personal is written in the code).
 // ---------------------------------------------------------------------
 Column {

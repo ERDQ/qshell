@@ -1,13 +1,7 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 
 // ---------------------------------------------------------------------
-// CfgHeader    (was CfgHeader.qml)
+// CfgHeader
 // ---------------------------------------------------------------------
 Item {
     id: self

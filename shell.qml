@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.core
 import qs.windows
 import qs.windows.config

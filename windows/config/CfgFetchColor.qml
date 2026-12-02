@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgFetchColor    (was CfgFetchColor.qml)
+// CfgFetchColor
 //   Default   = control center tab: fetch's own colours (what fastfetch / fetch's config give the logo); lock screen and desktop widget: the
 //               accent colour (follows the wallpaper). The other choices paint the WHOLE logo in one colour.
 //   Accent    = the accent colour: it follows the wallpaper while "Wallpaper accent" is on (control center tile), else the theme's accent

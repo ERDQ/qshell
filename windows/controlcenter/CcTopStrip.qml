@@ -1,17 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
-// =========================================================================
-//  COMPONENTS OF THIS FILE (inline components, declared below)
-// =========================================================================
 // ---------------------------------------------------------------------
-// CcTopStrip    (was CcTopStrip.qml)
+// CcTopStrip
 // ---------------------------------------------------------------------
 Item {
     id: self

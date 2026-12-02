@@ -1,14 +1,9 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
 import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// NavidromeTab    (was NavidromeTab.qml)
+// NavidromeTab
 // ---------------------------------------------------------------------
 Item {
     id: root

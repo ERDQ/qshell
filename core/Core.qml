@@ -2,10 +2,7 @@ import QtQuick
 import QtQml
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 import qs.modules
 import qs.services
@@ -13,7 +10,7 @@ import qs.services
 // =========================================================================
 //  Core.qml - shell state & logic, part 2 of 2 (extends CoreState.qml). shell.qml instantiates this type.
 //
-//  Parts in this file (each one used to be a file of its own):
+//  Parts in this file:
 //   Core08AnimationsPanelOpening
 //   Core09AnimationsPanelOpeningMore
 //   Core10DesktopWidgetPositions

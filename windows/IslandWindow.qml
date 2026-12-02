@@ -2,9 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import Quickshell.Io
 import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 import qs.widgets
 import qs.windows.controlcenter
@@ -583,7 +581,7 @@ Variants {
     //  COMPONENTS OF THIS FILE (inline components, declared below)
     // =========================================================================
     // ---------------------------------------------------------------------
-    // IslandClock    (was IslandClock.qml)
+    // IslandClock
     // ---------------------------------------------------------------------
     component IslandClock: Item {
         id: self
@@ -651,7 +649,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandMedia    (was IslandMedia.qml)
+    // IslandMedia
     // ---------------------------------------------------------------------
     component IslandMedia: Item {
         id: self
@@ -763,7 +761,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandToast    (was IslandToast.qml)
+    // IslandToast
     // ---------------------------------------------------------------------
     component IslandToast: Item {
         id: self
@@ -845,7 +843,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandToastStack    (was IslandToastStack.qml)
+    // IslandToastStack
     // ---------------------------------------------------------------------
     component IslandToastStack: Column {
         id: self
@@ -959,7 +957,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandOsd    (was IslandOsd.qml)
+    // IslandOsd
     // ---------------------------------------------------------------------
     component IslandOsd: Item {
         id: self
@@ -1066,7 +1064,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandPanelTransient    (was IslandPanelTransient.qml)
+    // IslandPanelTransient
     // While the launcher / control center / power menu is open the island cannot morph into a toast or a volume / brightness
     // indicator (it is busy), so they appear as a small card right BELOW the open window instead.
     // (The control center's General tab already has the volume and brightness sliders: no indicator there, see showOsdFor().)
@@ -1234,7 +1232,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandLauncher    (was IslandLauncher.qml)
+    // IslandLauncher
     // ---------------------------------------------------------------------
     component IslandLauncher: Item {
         id: self
@@ -1630,7 +1628,7 @@ Variants {
     }
 
     // ---------------------------------------------------------------------
-    // IslandPower    (was IslandPower.qml)
+    // IslandPower
     // ---------------------------------------------------------------------
     component IslandPower: Item {
         id: self

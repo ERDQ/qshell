@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// SongDownloadTab    (was SongDownloadTab.qml)
+// SongDownloadTab
 // "Song Download" tab of the control center. All state lives in modules/SongDownload.qml (dl).
 // ---------------------------------------------------------------------
 Item {

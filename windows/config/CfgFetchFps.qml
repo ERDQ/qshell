@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgFetchFps    (was CfgFetchFps.qml)
+// CfgFetchFps
 // fetch draws 20 frames a second (so only 5, 10 and 20 are real steps: a cap between two steps would round down to the lower one); every frame is parsed and laid out as text, which is what costs CPU. Fewer frames = less CPU, choppier spin.
 // `value` = max frames per second (0 = every frame); picked(n) is sent when it changes.
 // ---------------------------------------------------------------------

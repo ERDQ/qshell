@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgConnField - one text field of Config > Connections (optKey = the name given to rootWindow.connValue / setConnectionOption).    (was CfgConnField.qml)
+// CfgConnField - one text field of Config > Connections (optKey = the name given to rootWindow.connValue / setConnectionOption).
 // ---------------------------------------------------------------------
 Column {
     id: self

@@ -1,13 +1,7 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 
 // ---------------------------------------------------------------------
-// CcKeyboard    (was CcKeyboard.qml)
+// CcKeyboard
 // Keyboard navigation for the control center.
 //
 //   Arrow keys        move the focus to the nearest button / tile / tab in that direction

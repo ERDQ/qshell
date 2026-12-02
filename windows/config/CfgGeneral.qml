@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgGeneral    (was CfgGeneral.qml)
+// CfgGeneral
 // Config > General: interface language, optional control center tabs (Wi-Fi, Bluetooth) and where the settings are kept.
 // ---------------------------------------------------------------------
 Column {

@@ -7,13 +7,12 @@ import Quickshell
 //    Scripts  shell scripts that the Process objects run
 //    Presets  colour presets, keyboard modes, animation / effect tables
 //    Strings  day / month names, labels, tab and tile models, shell notifications
-//  These three used to be Scripts.qml, Presets.qml and Strings.qml.
 // =========================================================================
 Singleton {
     id: root
 
     // #####################################################################
-    // #  Scripts  (was Scripts.qml)
+    // #  Scripts
     // #####################################################################
     readonly property string kittyScript: [
         'hex="${HEX_COLOR: -6}"',
@@ -393,7 +392,7 @@ Singleton {
     ].join("\n")
 
     // #####################################################################
-    // #  Presets  (was Presets.qml)
+    // #  Presets
     // #####################################################################
     readonly property var kbColorModes: [ { t: "Off" }, { t: "From theme" }, { t: "From wallpaper" } ]   // aula
 
@@ -763,7 +762,7 @@ Singleton {
                                             fetch: { dx: 700, dy: 0 } })
 
     // #####################################################################
-    // #  Strings  (was Strings.qml)
+    // #  Strings
     // #####################################################################
     readonly property var _dayNames: I18n.lang === "tr" ? ["PAZAR","PAZARTESİ","SALI","ÇARŞAMBA","PERŞEMBE","CUMA","CUMARTESİ"] : ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"]
 

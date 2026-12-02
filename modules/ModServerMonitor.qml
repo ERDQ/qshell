@@ -1,11 +1,9 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Io
 
 // ---------------------------------------------------------------------
-// ModServerMonitor - the server watcher of Server mode: `ssh <target> podman ps` + ping + temperature / load every few seconds,    (was ModServerMonitor.qml)
+// ModServerMonitor - the server watcher of Server mode: `ssh <target> podman ps` + ping + temperature / load every few seconds,
 // notifications when the server or a container goes down / comes back.
 // Created by Core.qml > Core11ServerMonitorSystem (Instantiator) ONLY while Server mode is on (Config > Connections); with it off this file is
 // never loaded: no process, no timer. The state it fills (srvState, srvContainers, srvTemp ...) lives on `host` (rootWindow), because the

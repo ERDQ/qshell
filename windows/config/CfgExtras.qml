@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CfgExtras    (was CfgExtras.qml)
+// CfgExtras
 // Config > Extras: matugen (wallpaper colors), lock screen, clipboard list size.
 // ---------------------------------------------------------------------
 Row {

@@ -2,10 +2,7 @@ import QtQuick
 import QtQml
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 import qs.modules
 import qs.services
@@ -18,7 +15,7 @@ import qs.services
 //  launcher) and Core.qml (animations, widget positions, wallpaper backend, helpers, hot-plug, options, lock / clipboard).
 //  Everything stays a member of `rootWindow`, so rootWindow.<name> works from every window as before.
 //
-//  Parts in this file (each one used to be a file of its own):
+//  Parts in this file:
 //   CoreConstants
 //   Core01ThemeTokens
 //   Core02KittyColorSync
@@ -28,7 +25,7 @@ import qs.services
 //   Core06ControlCenterBackends
 //   Core07Launcher
 //
-//  Optional engines (Modules.qml) are created from here with an Instantiator, only while their switch is on.
+//  Optional engines (modules/) are created from here with an Instantiator, only while their switch is on.
 // =========================================================================
 Scope {
 

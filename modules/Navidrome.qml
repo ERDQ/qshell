@@ -1,11 +1,9 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Io
 
 // ---------------------------------------------------------------------
-// Navidrome    (was Navidrome.qml)
+// Navidrome
 // Navidrome client (Subsonic API for browsing, mpv for playback).
 // ---------------------------------------------------------------------
 Scope {

@@ -1,14 +1,8 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
-import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 
 // ---------------------------------------------------------------------
-// CcWifiPage    (was CcWifiPage.qml)
+// CcWifiPage
 // Click a network: connected = disconnect, saved or open = connect, secured and new = password field. Right click on a saved network = forget it.
 // Backend: Core.qml > Core14SmallHelpers (nmcli). Needs NetworkManager.
 // ---------------------------------------------------------------------

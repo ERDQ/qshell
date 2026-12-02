@@ -1,15 +1,10 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Io
-import Quickshell.Widgets
-import Quickshell.Services.Notifications
 import qs.data
 import qs.widgets
 
 // ---------------------------------------------------------------------
-// CcSystemPage    (was CcSystemPage.qml)
+// CcSystemPage
 // Control center > "fetch" tab (id "sys"): the output of fetch (https://github.com/areofyl/fetch): the distro logo as a spinning 3D relief
 // with live system info. The drawing / running is in widgets/FetchView.qml (shared with the lock screen); this file is the frame around it and the
 // "not installed" help. The binary is searched once at start by Core.qml > Core17LockClipboard (rootWindow.fetch.fetchBinPath). The logo size is a
