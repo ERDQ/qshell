@@ -15,5 +15,17 @@ jobs:
       - name: Tools
         run: pacman -Syu --noconfirm git qt6-declarative qt6-shadertools python
       - uses: actions/checkout@v4
-      - name: Checks
+      - name: Static checks
         run: bash tests/check.sh
+
+  behaviour:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: |
+          pacman -Syu --noconfirm git quickshell sway qt6-declarative qt6-multimedia
+          setcap -r /usr/bin/sway    # a file capability cannot be used inside the container
+      - uses: actions/checkout@v4
+      - name: Run the shell and check what it does
+        run: bash tests/behaviour.sh

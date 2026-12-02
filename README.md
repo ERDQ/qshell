@@ -163,7 +163,7 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | `scripts/` | Shell scripts the shell runs (wallpaper, system numbers, Wi-Fi, Bluetooth, recorder, ...), `aula-rgb` and the shell-rc helpers. |
 | `shaders/` | Screensaver shader: source and the ready-made baked file. |
 | `docs/` | Screenshots. |
-| `tests/` | `check.sh`: syntax, translations and the keyboard-free build; GitHub runs it on every push. |
+| `tests/` | `check.sh`: syntax, translations, service members and the keyboard-free build. `behaviour.sh`: runs the shell in a private virtual compositor and checks what it does. GitHub runs both on every push. |
 | `install.sh` | Installer. |
 
 ## Credits
