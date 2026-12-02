@@ -369,15 +369,8 @@ Scope {
 
     // Brightness: real brightness if a backlight (brightnessctl) exists,
     // otherwise (TV / monitor without DDC/CI) software dimming via hyprsunset gamma.
-    property string brightnessText: "100"
-
-    property bool hasBacklight: false       // true => brightnessctl, false => hyprsunset
-
-    property bool backlightChecked: false
 
     property bool settingsLoaded: false
-
-    property int softBrightness: 100        // value saved in software mode
 
     // true  = island hidden normally, appears on mouse hover (hover panel does not open)
     // false = old mode: island always visible, expands on hover
@@ -680,9 +673,6 @@ Scope {
     // #    [12] BRIGHTNESS
     // #####################################################################
     // ids of objects in this file that other files refer to by name
-    property alias brightnessSetProc: brightnessSetProc
-    property alias brightnessApplyTimer: brightnessApplyTimer
-    property alias updateCcProc: updateCcProc
 
     // =====================================================================
     //  [11] SETTINGS FILE
@@ -698,7 +688,7 @@ Scope {
             borderDebounce.restart();
             accentFile.reload();   // always: the extracted wallpaper color is needed for the Auto tab and for switching modes
             kbPoke();   // (does nothing while the keyboard feature is off)   // aula
-            rootWindow.initBrightness();
+            rootWindow.backlight.initBrightness();
             rootWindow.secretsProbe();
         }
     }
@@ -772,93 +762,6 @@ Scope {
                 rootWindow.pushNotification("Quickshell", I18n.tr("Could not save the password in the keyring"),
                                             I18n.tr("It is kept in the config file as plain text until the keyring works again."), true);
             }
-        }
-    }
-
-    // =====================================================================
-    //  [12] BRIGHTNESS
-    //       Real backlight through brightnessctl, or software dimming (hyprsunset) when there is no backlight.
-    // =====================================================================
-    // ---------------- Brightness (brightnessctl + hyprsunset) ----------------
-    // We only look at the "backlight" class; otherwise brightnessctl would pick LED devices
-    // (ethernet LED etc.) and always show 0%.
-    Process {
-        id: updateCcProc
-        running: true
-        command: ["bash", "-c", "brightnessctl -c backlight -m 2>/dev/null | head -n1 | awk -F, '{print $4}' | tr -d '%'"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var b = this.text.trim();
-                var first = !backlightChecked;
-                if (/^\d+$/.test(b)) {
-                    hasBacklight = true;
-                    brightnessText = b;
-                } else {
-                    hasBacklight = false;
-                }
-                backlightChecked = true;
-                if (first) rootWindow.initBrightness();
-            }
-        }
-    }
-
-    Process {
-        id: brightnessSetProc
-        property string cmd: ""
-        command: cmd !== "" ? ["bash", "-c", cmd] : []
-    }
-
-    // On startup: if there is no backlight, apply the saved software value
-    function initBrightness() {
-        if (!settingsLoaded || !backlightChecked) return;
-        if (!hasBacklight) {
-            brightnessText = softBrightness.toString();
-            if (softBrightness < 100) applyBrightness(softBrightness);
-        }
-        if (nightLight) nightInitTimer.start();
-    }
-
-    function applyBrightness(v) {
-        v = Math.round(v);
-        // Errors are written to /tmp/qs_brightness.log so a failure can be diagnosed
-        if (hasBacklight) {
-            brightnessSetProc.cmd = "brightnessctl -c backlight set " + v + "% >/tmp/qs_brightness.log 2>&1";
-        } else {
-            // if hyprsunset isn't running, start it first and give it time to open its socket, then set gamma
-            brightnessSetProc.cmd =
-                "if ! pgrep -x hyprsunset >/dev/null; then setsid hyprsunset >/tmp/qs_brightness.log 2>&1 </dev/null & sleep 1; fi; " +
-                "hyprctl hyprsunset gamma " + v + " >>/tmp/qs_brightness.log 2>&1";
-        }
-        Qt.callLater(function() { brightnessSetProc.running = true; });
-    }
-
-    function setBrightness(v) {
-        var lo = hasBacklight ? 1 : 20;   // in software mode, don't let the screen go fully black
-        var next = Math.max(lo, Math.min(100, Math.round(v)));
-        brightnessText = next.toString();
-        if (!brightnessApplyTimer.running) brightnessApplyTimer.start();
-        showOsdFor("brightness");
-    }
-
-    function changeBrightness(delta) {
-        var cur = parseInt(brightnessText);
-        if (isNaN(cur)) cur = 100;
-        setBrightness(cur + delta);
-    }
-
-    // If the wheel spins fast, batch commands and apply the last value
-    Timer {
-        id: brightnessApplyTimer
-        interval: 80
-        repeat: false
-        onTriggered: {
-            if (brightnessSetProc.running) { restart(); return; }
-            var v = parseInt(brightnessText) || 100;
-            if (!hasBacklight) {
-                softBrightness = v;
-                rootWindow.saveSettings();
-            }
-            rootWindow.applyBrightness(v);
         }
     }
 
@@ -1250,7 +1153,7 @@ Scope {
         } else {
             ccResetTimer.stop();
             notifications.unread = 0;
-            pickPhrase();   // a new random phrase every time the control center opens
+            phraseBook.pickPhrase();   // a new random phrase every time the control center opens
         }
     }
 
@@ -1260,8 +1163,6 @@ Scope {
     // #####################################################################
     // ids of objects in this file that other files refer to by name
     property alias nightInitTimer: nightInitTimer
-    property alias savePhrasesDebounce: savePhrasesDebounce
-    property alias savePhrasesProc: savePhrasesProc
     property alias volumeSetProc: volumeSetProc
     property alias volumeApplyTimer: volumeApplyTimer
     property alias appRefreshDebounce: appRefreshDebounce
@@ -1271,69 +1172,6 @@ Scope {
     //  [15] CONTROL CENTER BACKENDS
     //       Phrases tab data, volume control, quick-setting tiles (Wi-Fi, Bluetooth, night light ...) and power menu entries.
     // =====================================================================
-    // ---- Phrases: words / sentences managed in the "Phrases" tab, one random one is shown under Notifications ----
-    property var phrases: []
-
-    property string ccPhrase: ""
-
-    function pickPhrase() {
-        if (phrases.length === 0) { ccPhrase = ""; return; }
-        var i = Math.floor(Math.random() * phrases.length);
-        if (phrases.length > 1 && phrases[i] === ccPhrase) i = (i + 1) % phrases.length;
-        ccPhrase = phrases[i];
-    }
-
-    function addPhrase(t) {
-        t = String(t).replace(/[\r\n]+/g, " ").trim();
-        if (t === "") return;
-        if (phrases.indexOf(t) >= 0) return;
-        phrases = phrases.concat([t]);
-        savePhrases();
-        if (ccPhrase === "") pickPhrase();
-    }
-
-    function removePhrase(i) {
-        if (i < 0 || i >= phrases.length) return;
-        var a = phrases.slice();
-        a.splice(i, 1);
-        phrases = a;
-        savePhrases();
-        if (a.indexOf(ccPhrase) < 0) pickPhrase();
-    }
-
-    function savePhrases() { savePhrasesDebounce.restart(); }
-
-    Timer {
-        id: savePhrasesDebounce
-        interval: 200
-        repeat: false
-        onTriggered: {
-            if (savePhrasesProc.running) { restart(); return; }
-            savePhrasesProc.data = rootWindow.phrases.join("\n");
-            savePhrasesProc.running = true;
-        }
-    }
-
-    Process {
-        id: savePhrasesProc
-        property string data: ""
-        command: ["bash", "-c", "mkdir -p \"$HOME/.config\" && printf '%s\\n' \"$PHRASE_DATA\" > \"$HOME/.config/qs_phrases.txt\""]
-        environment: ({"PHRASE_DATA": data})
-    }
-
-    Process {
-        id: loadPhrasesProc
-        running: true
-        command: ["bash", "-c", "cat \"$HOME/.config/qs_phrases.txt\" 2>/dev/null || true"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var arr = this.text.split("\n").map(function(x) { return x.trim(); }).filter(function(x) { return x !== ""; });
-                rootWindow.phrases = arr;
-                rootWindow.pickPhrase();
-            }
-        }
-    }
-
     // ---- Volume ----
     // pactl events can arrive back to back: collapse into a single read
     Timer {
@@ -1882,7 +1720,7 @@ Scope {
     function cfgPageEnter() {
         if (cfgSub === "font") scanFonts();
         if (kbEnabled && (cfgSub === "kbmodes" || cfgSub === "kbcolors")) kbBatPoll();   // aula
-        if (cfgSub === "anim") reloadHyprAnim();
+        if (cfgSub === "anim") hyprAnim.reloadHyprAnim();
     }
 
     onCfgSubChanged: { if (configVisible) cfgPageEnter(); }
@@ -1951,12 +1789,12 @@ Scope {
             if (tab === "nd") ndSub = sub;
         }
         ccVisible = true;
-        updateCcProc.running = true;
+        backlight.updateCcProc.running = true;
     }
 
     onCcPageChanged: {
         if (ccPage === "font") scanFonts();
-        if (ccPage === "anim") reloadHyprAnim();
+        if (ccPage === "anim") hyprAnim.reloadHyprAnim();
         if (ccPage === "server") { pollServer(); checkUpdates(); }
         if (ccPage === "bt") bluetooth.refresh();
         if (ccPage === "wifi") { wifi.passFor = ""; wifi.error = ""; wifi.refresh(true); }

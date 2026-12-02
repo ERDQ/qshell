@@ -99,7 +99,7 @@ Row {
                     color: rootWindow.themeAltBg
                     clip: true
                     property bool isVol: modelData === "volume"
-                    property int val: isVol ? rootWindow.volumeValue : (parseInt(rootWindow.brightnessText) || 0)
+                    property int val: isVol ? rootWindow.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
                     property bool muted: isVol && rootWindow.volumeMuted
                     property real fillW: width * val / 100
 
@@ -153,12 +153,12 @@ Row {
                         preventStealing: true
                         property bool dragging: false
                         // keyboard: Left / Right change the value (windows/controlcenter/CcKeyboard.qml)
-                        function kbStep(d) { if (sliderRow.isVol) rootWindow.changeVolume(d); else rootWindow.changeBrightness(d); }
+                        function kbStep(d) { if (sliderRow.isVol) rootWindow.changeVolume(d); else rootWindow.backlight.changeBrightness(d); }
 
                         function setFromPos(mx) {
                             var pct = (mx + 34) / sliderRow.width * 100;
                             if (sliderRow.isVol) rootWindow.setVolume(pct);
-                            else rootWindow.setBrightness(pct);
+                            else rootWindow.backlight.setBrightness(pct);
                         }
                         onPressed: (mouse) => { dragging = true; rootWindow.sliderDragging = true; setFromPos(mouse.x); }
                         onPositionChanged: (mouse) => { if (dragging) setFromPos(mouse.x); }
@@ -167,7 +167,7 @@ Row {
                         onWheel: (wheel) => {
                             var d = wheel.angleDelta.y > 0 ? 5 : -5;
                             if (sliderRow.isVol) rootWindow.changeVolume(d);
-                            else rootWindow.changeBrightness(d);
+                            else rootWindow.backlight.changeBrightness(d);
                         }
                     }
                 }
@@ -359,10 +359,10 @@ Row {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: rootWindow.ccPhrase !== "" ? rootWindow.ccPhrase : I18n.tr("Add your own phrases in the Phrases tab")
-                color: rootWindow.ccPhrase !== "" ? rootWindow.themeFg : rootWindow.themeMuted
+                text: rootWindow.phraseBook.ccPhrase !== "" ? rootWindow.phraseBook.ccPhrase : I18n.tr("Add your own phrases in the Phrases tab")
+                color: rootWindow.phraseBook.ccPhrase !== "" ? rootWindow.themeFg : rootWindow.themeMuted
                 font.pixelSize: rootWindow.fsBody
-                font.italic: rootWindow.ccPhrase !== ""
+                font.italic: rootWindow.phraseBook.ccPhrase !== ""
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2

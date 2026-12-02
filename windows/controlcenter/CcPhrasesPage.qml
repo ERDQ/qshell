@@ -26,7 +26,7 @@ Item {
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: I18n.tr("Phrases") + (rootWindow.phrases.length > 0 ? "  " + rootWindow.phrases.length : "")
+                text: I18n.tr("Phrases") + (rootWindow.phraseBook.phrases.length > 0 ? "  " + rootWindow.phraseBook.phrases.length : "")
                 color: rootWindow.themeAccent
                 font.pixelSize: rootWindow.fsBody
                 font.bold: true
@@ -85,7 +85,7 @@ Item {
                     clip: true
 
                     function submit() {
-                        rootWindow.addPhrase(text);
+                        rootWindow.phraseBook.addPhrase(text);
                         text = "";
                     }
                     Keys.onReturnPressed: submit()
@@ -123,7 +123,7 @@ Item {
             height: parent.height - 20 - 38 - 20
             Text {
                 anchors.centerIn: parent
-                visible: rootWindow.phrases.length === 0
+                visible: rootWindow.phraseBook.phrases.length === 0
                 text: I18n.tr("No phrases yet")
                 color: rootWindow.themeMuted
                 font.pixelSize: rootWindow.fsBody
@@ -134,7 +134,7 @@ Item {
                 clip: true
                 spacing: 4
                 boundsBehavior: Flickable.StopAtBounds
-                model: rootWindow.phrases
+                model: rootWindow.phraseBook.phrases
                 delegate: Rectangle {
                     width: self.width
                     height: 34
@@ -182,7 +182,7 @@ Item {
                             anchors.margins: -6
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: rootWindow.removePhrase(index)
+                            onClicked: rootWindow.phraseBook.removePhrase(index)
                         }
                     }
                 }

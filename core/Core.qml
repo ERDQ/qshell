@@ -32,7 +32,6 @@ CoreState {
     // ids of objects in this file that other files refer to by name
     property alias hyprReloadTimer: hyprReloadTimer
     property alias saveSoon: saveSoon
-    property alias hyprAnimProc: hyprAnimProc
     property alias animPreviewTimer: animPreviewTimer
 
     // the open morph starts when launcherOn turns true; unlock when it is done
@@ -58,32 +57,18 @@ CoreState {
     // Follow the workspace animation of hyprland.lua (speed, enabled, curve overshoot)
     property bool hyprAnimSync: false
 
-    property bool hyprLoaded: false
-
-    property bool hyprWsEnabled: true
-
-    property real hyprWsSpeed: 4
-
-    property int hyprWsOver10: 0
-
-    property bool hyprWsLinear: false
-
-    property string hyprWsStyle: ""
-
-    property string hyprWsCurve: ""
-
-    readonly property bool hyprActive: hyprAnimSync && hyprLoaded
+    readonly property bool hyprActive: hyprAnimSync && hyprAnim.hyprLoaded
 
     readonly property var hyprDerived: {
-        var ms = Math.max(0, hyprWsSpeed * 100);        // hyprland speed = deciseconds
-        return { morph: Math.round(ms), over: hyprWsOver10, slide: Math.round(ms * 1.2), content: Math.round(ms * 0.85),
+        var ms = Math.max(0, hyprAnim.hyprWsSpeed * 100);        // hyprland speed = deciseconds
+        return { morph: Math.round(ms), over: hyprAnim.hyprWsOver10, slide: Math.round(ms * 1.2), content: Math.round(ms * 0.85),
                  dot: Math.round(ms * 1.6), ui: Math.max(40, Math.min(250, Math.round(ms / 3))) };
     }
 
     readonly property var animEff: hyprActive ? hyprDerived
                                    : (animPresetIdx >= 0 && animPresetIdx < animPresets.length ? animPresets[animPresetIdx] : animCustom)
 
-    readonly property bool animEnabled: hyprActive ? hyprWsEnabled : true
+    readonly property bool animEnabled: hyprActive ? hyprAnim.hyprWsEnabled : true
 
     readonly property int animMorphMs: animEff.morph
 
@@ -116,7 +101,7 @@ CoreState {
     // (Capped: a very large overshoot would push a shrinking island below zero size.)
     readonly property real animOvershoot: Math.min(2.5, Math.max(0, animOver10 / 10))
 
-    readonly property int baseEasingType: (hyprActive && hyprWsLinear) ? Easing.Linear : Easing.OutBack
+    readonly property int baseEasingType: (hyprActive && hyprAnim.hyprWsLinear) ? Easing.Linear : Easing.OutBack
 
     function ui(ms) { return animEnabled ? Math.round(ms * animUiPct / 100) : 0; }
 
@@ -144,7 +129,7 @@ CoreState {
 
     function setHyprAnimSync(on) {
         hyprAnimSync = on;
-        if (on) reloadHyprAnim();
+        if (on) hyprAnim.reloadHyprAnim();
         saveSettings();
     }
 
@@ -195,84 +180,12 @@ CoreState {
         }
     }
 
-    // ---- Hyprland (0.55+ Lua config): read the workspace animation out of hyprland.lua ----
-    // Reads every *.lua under ~/.config/hypr (symlinks followed, so home-manager / Nix setups work) and looks for
-    // hl.animation({ leaf = "workspaces", ... }) and the hl.curve(...) it refers to.
-    function reloadHyprAnim() { if (!hyprAnimProc.running) hyprAnimProc.running = true; }
-
-    Process {
-        id: hyprAnimProc
-        running: true
-        command: ["bash", "-c", "d=\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr\"; find -L \"$d\" -name '*.lua' -type f -exec cat {} + 2>/dev/null; true"]
-        stdout: StdioCollector { onStreamFinished: rootWindow.parseHyprAnim(this.text) }
-    }
-
-    function parseHyprAnim(src) {
-        var t = src.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
-        var anims = {};
-        var m;
-        var re = /hl\.animation\s*\(\s*\{([\s\S]*?)\}\s*\)/g;
-        while ((m = re.exec(t)) !== null) {
-            var b = m[1];
-            var lf = /leaf\s*=\s*["']([^"']+)["']/.exec(b);
-            if (!lf) continue;
-            var o = {};
-            var en = /enabled\s*=\s*(true|false|1|0)/.exec(b);
-            o.enabled = en ? (en[1] === "true" || en[1] === "1") : true;
-            var sp = /speed\s*=\s*([\d.]+)/.exec(b);
-            if (sp) o.speed = parseFloat(sp[1]);
-            var cv = /(?:bezier|curve|spring)\s*=\s*["']([^"']+)["']/.exec(b);
-            if (cv) o.curve = cv[1];
-            var st = /style\s*=\s*["']([^"']+)["']/.exec(b);
-            if (st) o.style = st[1];
-            anims[lf[1]] = o;                     // last one wins, like in Hyprland
-        }
-        var ws = anims.workspaces || anims.workspacesIn || anims.workspacesOut || anims.global;
-        if (!ws) { hyprLoaded = false; return; }
-        var gl = anims.global || {};
-
-        var curves = {};
-        var cr = /hl\.curve\s*\(\s*["']([^"']+)["']\s*,\s*\{([\s\S]*?)\}\s*\)/g;
-        while ((m = cr.exec(t)) !== null) {
-            var body = m[2];
-            if (/type\s*=\s*["']spring["']/.test(body)) {
-                var ma = /mass\s*=\s*([\d.]+)/.exec(body);
-                var sf = /stiffness\s*=\s*([\d.]+)/.exec(body);
-                var dm = /damp\w*\s*=\s*([\d.]+)/.exec(body);
-                if (ma && sf && dm) {
-                    var zeta = parseFloat(dm[1]) / (2 * Math.sqrt(parseFloat(ma[1]) * parseFloat(sf[1])));
-                    curves[m[1]] = { frac: zeta < 1 ? Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta * zeta)) : 0, linear: false };
-                }
-            } else {
-                var p = /points\s*=\s*\{\s*\{\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\}\s*,\s*\{\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\}/.exec(body);
-                if (p) {
-                    var x1 = parseFloat(p[1]), y1 = parseFloat(p[2]), x2 = parseFloat(p[3]), y2 = parseFloat(p[4]);
-                    curves[m[1]] = { frac: Math.max(0, Math.max(y1, y2) - 1) * 0.75, linear: Math.abs(x1 - y1) < 0.08 && Math.abs(x2 - y2) < 0.08 };
-                }
-            }
-        }
-
-        var name = ws.curve || gl.curve || "";
-        var cur = curves[name] || { frac: 0, linear: name === "linear" };
-        var enabled = ws.enabled;
-        var ga = /animations\s*=\s*\{[^}]*?enabled\s*=\s*(true|false|1|0)/.exec(t);
-        if (ga && (ga[1] === "false" || ga[1] === "0")) enabled = false;
-
-        hyprWsEnabled = enabled;
-        hyprWsSpeed = ws.speed !== undefined ? ws.speed : (gl.speed !== undefined ? gl.speed : 4);
-        hyprWsOver10 = Math.round(Math.min(40, cur.frac * 170));
-        hyprWsLinear = cur.linear;
-        hyprWsCurve = name;
-        hyprWsStyle = ws.style || "";
-        hyprLoaded = true;
-    }
-
     // hyprland.lua was reloaded: re-read the animation, and put our window border colors back (the event is handled in section 04)
     Timer {
         id: hyprReloadTimer
         interval: 400
         repeat: false
-        onTriggered: { rootWindow.reloadHyprAnim(); rootWindow.applyBorderColor(); }
+        onTriggered: { rootWindow.hyprAnim.reloadHyprAnim(); rootWindow.applyBorderColor(); }
     }
 
     // Don't write to disk on every step while dragging the slider
@@ -1456,7 +1369,7 @@ CoreState {
                     ccVisible = !ccVisible;
                     powerVisible = false;
                     launcherVisible = false;
-                    if (ccVisible) updateCcProc.running = true;
+                    if (ccVisible) backlight.updateCcProc.running = true;
                 }
                 else if (cmd === "TOGGLE_POWER") {
                     powerVisible = !powerVisible;
@@ -1500,8 +1413,8 @@ CoreState {
                 else if (cmd === "VOL_UP") { changeVolume(5); }
                 else if (cmd === "VOL_DOWN") { changeVolume(-5); }
                 else if (cmd === "VOL_MUTE") { toggleMute(); }
-                else if (cmd === "BRIGHT_UP") { changeBrightness(5); }
-                else if (cmd === "BRIGHT_DOWN") { changeBrightness(-5); }
+                else if (cmd === "BRIGHT_UP") { backlight.changeBrightness(5); }
+                else if (cmd === "BRIGHT_DOWN") { backlight.changeBrightness(-5); }
                 // (music commands: mediaFifo() above)
             }
         }
@@ -1879,6 +1792,15 @@ CoreState {
         saveSettings();
         if (on) rerunMatugen();
     }
+
+    readonly property alias hyprAnim: hyprAnimService
+    HyprAnimService { id: hyprAnimService; host: rootWindow }
+
+    readonly property alias backlight: backlightService
+    BrightnessService { id: backlightService; host: rootWindow }
+
+    readonly property alias phraseBook: phraseBookService
+    PhraseService { id: phraseBookService; host: rootWindow }
 
     // ---- Screensaver lock and the fetch logo: services/LockService.qml, services/FetchService.qml ----
     readonly property alias screenLock: lockService

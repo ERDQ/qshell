@@ -972,7 +972,7 @@ Variants {
         height: 44
         opacity: hub.islandBar.fxOp(hub.islandBar.pOsd, 0)
         visible: hub.islandBar.pOsd > 0
-        property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volumeValue : (parseInt(rootWindow.brightnessText) || 0)
+        property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
         property bool osdMuted: rootWindow.osdKind === "volume" && rootWindow.volumeMuted
 
         Text {
@@ -1087,7 +1087,7 @@ Variants {
 
         readonly property bool isToast: mode === "toast"
         readonly property var t: rootWindow.notifications.current
-        readonly property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volumeValue : (parseInt(rootWindow.brightnessText) || 0)
+        readonly property int osdVal: rootWindow.osdKind === "volume" ? rootWindow.volumeValue : (parseInt(rootWindow.backlight.brightnessText) || 0)
         readonly property bool osdMuted: rootWindow.osdKind === "volume" && rootWindow.volumeMuted
 
         anchors.horizontalCenter: parent.horizontalCenter

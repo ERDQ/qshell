@@ -29,7 +29,7 @@ Item {
     onLiveChanged: {
         if (live) {
             Qt.callLater(function() { self.forceActiveFocus(); });
-            rootWindow.updateCcProc.running = true;
+            rootWindow.backlight.updateCcProc.running = true;
             rootWindow.ccStatusProc.running = true;
         }
     }

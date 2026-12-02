@@ -160,9 +160,9 @@ Row {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: !rootWindow.hyprLoaded ? I18n.tr("workspaces animation not found in hyprland.lua")
-                          : (rootWindow.hyprWsEnabled
-                             ? (I18n.tr("speed") + " " + rootWindow.hyprWsSpeed + "  \u00B7  " + (rootWindow.hyprWsCurve !== "" ? rootWindow.hyprWsCurve : I18n.tr("default curve")) + (rootWindow.hyprWsStyle !== "" ? "  \u00B7  " + rootWindow.hyprWsStyle : ""))
+                    text: !rootWindow.hyprAnim.hyprLoaded ? I18n.tr("workspaces animation not found in hyprland.lua")
+                          : (rootWindow.hyprAnim.hyprWsEnabled
+                             ? (I18n.tr("speed") + " " + rootWindow.hyprAnim.hyprWsSpeed + "  \u00B7  " + (rootWindow.hyprAnim.hyprWsCurve !== "" ? rootWindow.hyprAnim.hyprWsCurve : I18n.tr("default curve")) + (rootWindow.hyprAnim.hyprWsStyle !== "" ? "  \u00B7  " + rootWindow.hyprAnim.hyprWsStyle : ""))
                              : I18n.tr("animations are off in hyprland.lua"))
                     color: parent.parent.on ? Qt.rgba(rootWindow.themeOnAccent.r, rootWindow.themeOnAccent.g, rootWindow.themeOnAccent.b, 0.72) : rootWindow.themeMuted
                     font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
