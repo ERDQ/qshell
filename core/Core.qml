@@ -690,8 +690,6 @@ CoreState {
     // #    [22] CPU MOOD, NOTIFICATION DETAIL & DESKTOP DOTS
     // #####################################################################
     // ids of objects in this file that other files refer to by name
-    property alias wsModel: wsModel
-    property alias wsCleanupTimer: wsCleanupTimer
 
     // =====================================================================
     //  [21] SERVER MONITOR & SYSTEM UPDATES
@@ -731,44 +729,8 @@ CoreState {
         }
     }
 
-    // ---- Desktop dots: a vanished workspace's dot slowly fades, a new one grows in ----
-    ListModel { id: wsModel }
-
-    Timer {
-        id: wsCleanupTimer
-        interval: dotMs + 80
-        repeat: false
-        onTriggered: {
-            for (var i = wsModel.count - 1; i >= 0; i--)
-                if (!wsModel.get(i).alive) wsModel.remove(i);
-        }
-    }
-
-    function syncWorkspaces() {
-        var ids = workspaceIds;
-        var anyDead = false;
-        for (var i = 0; i < wsModel.count; i++) {
-            var al = ids.indexOf(wsModel.get(i).wsId) >= 0;
-            if (wsModel.get(i).alive !== al) wsModel.setProperty(i, "alive", al);
-            if (!al) anyDead = true;
-        }
-        for (var j = 0; j < ids.length; j++) {
-            var found = false;
-            for (var k = 0; k < wsModel.count; k++) {
-                if (wsModel.get(k).wsId === ids[j]) { found = true; break; }
-            }
-            if (!found) {
-                var pos = 0;
-                while (pos < wsModel.count && wsModel.get(pos).wsId < ids[j]) pos++;
-                wsModel.insert(pos, { wsId: ids[j], alive: true });
-            }
-        }
-        if (anyDead) wsCleanupTimer.restart();
-    }
-
-    onWorkspaceIdsChanged: syncWorkspaces()
-
-    Timer { running: true; interval: 400; repeat: false; onTriggered: rootWindow.syncWorkspaces() }
+    readonly property alias dots: dotsService
+    DotsService { id: dotsService; host: rootWindow }
 
     // #####################################################################
     // #  PART 12 / Core12StartupAccentFile

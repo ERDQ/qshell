@@ -447,7 +447,7 @@ Variants {
                     visible: islandBar.pExp > 0
                     transform: Translate { x: islandBar.fxX(islandBar.pExp, 2, 0); y: islandBar.fxY(islandBar.pExp, 2, 1) }
                     Repeater {
-                        model: rootWindow.wsModel
+                        model: rootWindow.dots.wsModel
                         delegate: Item {
                             id: wsDot
                             property int dotId: wsId
