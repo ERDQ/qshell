@@ -25,9 +25,9 @@ Row {
             id: fRow
             width: 340
             height: 38
-            opacity: rootWindow.fxActive(modelData.key) ? 1.0 : 0.45
+            opacity: rootWindow.effects.fxActive(modelData.key) ? 1.0 : 0.45
             Behavior on opacity { NumberAnimation { duration: rootWindow.ui(150) } }
-            property real v: rootWindow.fxGet(modelData.key)
+            property real v: rootWindow.effects.fxGet(modelData.key)
 
             Text {
                 anchors.left: parent.left
@@ -40,7 +40,7 @@ Row {
             Text {
                 anchors.right: parent.right
                 anchors.top: parent.top
-                text: rootWindow.fxText(modelData.key)
+                text: rootWindow.effects.fxText(modelData.key)
                 color: rootWindow.themeAccent
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsSmall
@@ -72,7 +72,7 @@ Row {
                     var f = Math.max(0, Math.min(1, mx / fTrack.width));
                     var raw = modelData.min + f * (modelData.max - modelData.min);
                     var snapped = Math.round(raw / modelData.step) * modelData.step;
-                    rootWindow.fxSet(modelData.key, Math.max(modelData.min, Math.min(modelData.max, snapped)));
+                    rootWindow.effects.fxSet(modelData.key, Math.max(modelData.min, Math.min(modelData.max, snapped)));
                 }
                 onPressed: (mouse) => setFromPos(mouse.x)
                 onPositionChanged: (mouse) => { if (pressed) setFromPos(mouse.x); }
@@ -196,10 +196,10 @@ Row {
                 width: 150
                 height: 34
                 Repeater {
-                    model: (rootWindow.shadowEnabled && rootWindow.shadowLevel > 0) ? rootWindow.shadowRings : 0
+                    model: (rootWindow.shadowEnabled && rootWindow.shadowLevel > 0) ? rootWindow.effects.shadowRings : 0
                     delegate: Rectangle {
                         required property int index
-                        property real step: rootWindow.shadowSize / rootWindow.shadowRings
+                        property real step: rootWindow.shadowSize / rootWindow.effects.shadowRings
                         property real m: (index + 1) * step
                         anchors.fill: parent
                         anchors.margins: -m
@@ -207,7 +207,7 @@ Row {
                         antialiasing: true
                         color: "transparent"
                         border.width: m + 1          // starts 1 px behind the edge (same as widgets/ShadowRings.qml)
-                        border.color: Qt.rgba(0, 0, 0, rootWindow.shadowAlpha(index))
+                        border.color: Qt.rgba(0, 0, 0, rootWindow.effects.shadowAlpha(index))
                     }
                 }
                 Rectangle {

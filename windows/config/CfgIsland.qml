@@ -76,7 +76,7 @@ Row {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: { rootWindow.fxSet("pillw", 100); rootWindow.fxSet("pillh", 34); }
+                    onClicked: { rootWindow.effects.fxSet("pillw", 100); rootWindow.effects.fxSet("pillh", 34); }
                 }
             }
         }

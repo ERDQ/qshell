@@ -283,7 +283,6 @@ CoreState {
     // ids of objects in this file that other files refer to by name
     property alias panelOpenTimer: panelOpenTimer
     property alias panelHoldTimer: panelHoldTimer
-    property alias fxSaveTimer: fxSaveTimer
 
     // Time the pill still needs to be fully on screen: 0 when it already is (cursor on it, fixed mode, desktop without windows,
     // expanded by shortcut, ...). Slow animation presets wait longer, fast ones shorter, an almost finished slide hardly at all.
@@ -334,116 +333,8 @@ CoreState {
     readonly property alias fonts: fontsService
     FontService { id: fontsService; host: rootWindow }
 
-    function fxGet(k) {
-        switch (k) {
-        case "glass": return glassOpacity;
-        case "shlevel": return shadowLevel;
-        case "shsize": return shadowSize;
-        case "bglight": return bgLight;
-        case "bgtint": return bgTint;
-        case "fsize": return fontSizePct;
-        case "fspace": return fontSpacing10;
-        case "pillw": return pillWidth;
-        case "pillh": return pillHeight;
-        case "trackms": return trackAnimMs;
-        case "lockmin": return screenLock.lockMinutes;
-        case "lockspeed": return screenLock.lockAnimPct;
-        case "wpspeed": return wallpaper.wpSpeedPct;
-        case "lockblur": return screenLock.lockBlur;
-        case "lockglow": return screenLock.lockGlow;
-        case "fetchsize": return fetch.fetchSizePct;
-        case "fetchwsize": return fetch.fetchWidgetSizePct;
-        case "lockfetchsize": return fetch.lockFetchSizePct;
-        case "clipcount": return clipboard.clipLauncherCount;
-        }
-        return 0;
-    }
-
-    function fxSet(k, v) {
-        switch (k) {
-        case "glass": glassOpacity = v; break;
-        case "shlevel": shadowLevel = v; break;
-        case "shsize": shadowSize = v; break;
-        case "bglight": bgLight = v; applyWallpaperColors(); break;
-        case "bgtint": bgTint = v; applyWallpaperColors(); break;
-        case "fsize": fontSizePct = v; break;
-        case "fspace": fontSpacing10 = v; break;
-        case "pillw": pillWidth = v; break;
-        case "pillh": pillHeight = v; break;
-        case "trackms": trackAnimMs = v; break;
-        case "lockmin": screenLock.lockMinutes = v; break;
-        case "lockspeed": screenLock.lockAnimPct = v; break;
-        case "wpspeed": wallpaper.wpSpeedPct = v; break;
-        case "lockblur": screenLock.lockBlur = v; break;
-        case "lockglow": screenLock.lockGlow = v; break;
-        case "fetchsize": fetch.fetchSizePct = v; break;
-        case "fetchwsize": fetch.fetchWidgetSizePct = v; break;
-        case "lockfetchsize": fetch.lockFetchSizePct = v; break;
-        case "clipcount": clipboard.clipLauncherCount = v; break;
-        }
-        fxSaveTimer.restart();
-    }
-
-    function fxText(k) {
-        switch (k) {
-        case "glass": return glassOpacity + "%";
-        case "shlevel": return shadowLevel + "%";
-        case "shsize": return shadowSize + " px";
-        case "bglight": return bgLight + "%";
-        case "bgtint": return bgTint + "%";
-        case "fsize": return fontSizePct + "%";
-        case "fspace": return (fontSpacing10 / 10).toFixed(1) + " px";
-        case "pillw": return pillWidth + " px";
-        case "pillh": return pillHeight + " px";
-        case "trackms": return trackAnimMs + " ms";
-        case "lockmin": return screenLock.lockMinutes + (screenLock.lockMinutes === 1 ? " minute" : " minutes");
-        case "lockspeed": return "%" + screenLock.lockAnimPct;
-        case "wpspeed": return "%" + wallpaper.wpSpeedPct;
-        case "lockblur": return screenLock.lockBlur === 0 ? "off" : screenLock.lockBlur + "%";
-        case "lockglow": return screenLock.lockGlow === 0 ? "off" : screenLock.lockGlow + "%";
-        case "fetchsize": return fetch.fetchSizePct + "%";
-        case "fetchwsize": return fetch.fetchWidgetSizePct + "%";
-        case "lockfetchsize": return fetch.lockFetchSizePct + "%";
-        case "clipcount": return String(clipboard.clipLauncherCount);
-        }
-        return "";
-    }
-
-    function fxActive(k) {
-        if (k === "glass") return blurEnabled;
-        if (k === "shlevel" || k === "shsize") return shadowEnabled;
-        if (k === "bglight" || k === "bgtint") return bgAuto;
-        if (k === "lockmin") return screenLock.lockEnabled;
-        if (k === "wpspeed") return !wallpaper.wpFollowAnim;
-        if (k === "lockfetchsize") return fetch.lockFetchOn;
-        return true;
-    }
-
-    // Alpha of shadow ring i (0 = next to the island); the falloff shape is the same for every size
-    // One 1 px ring per pixel of shadow size (8..40 rings) so the gradient has no visible bands
-    readonly property int shadowRings: Math.max(8, Math.min(40, Math.round(shadowSize)))
-
-    // Shadow profile: t = 0 at the island edge, 1 at the outer end of the shadow. A wide soft falloff plus a tight
-    // contact core, faded to exactly 0 at the end, so there is no visible cut-off line.
-    function shadowTarget(t) {
-        if (t >= 1) return 0;
-        var wide = Math.exp(-2.2 * t * t);
-        var tight = Math.exp(-16 * t * t);
-        var s = Math.max(0, Math.min(1, (t - 0.45) / 0.55));
-        var win = 1 - s * s * (3 - 2 * s);
-        return 0.5 * shadowLevel / 100 * (0.62 * wide + 0.38 * tight) * win;
-    }
-
-    // The rings are stacked (ring i covers everything from the island edge out to (i + 1) steps), so there are no seams
-    // between neighbouring rings. A ring's own alpha is what is still missing between the target of its band and the
-    // target of the next band further out.
-    function shadowAlpha(i) {
-        var tHere = shadowTarget((i + 0.5) / shadowRings);
-        var tNext = (i + 1 < shadowRings) ? shadowTarget((i + 1.5) / shadowRings) : 0;
-        return Math.max(0, Math.min(0.95, 1 - (1 - tHere) / (1 - tNext)));
-    }
-
-    Timer { id: fxSaveTimer; interval: 400; repeat: false; onTriggered: rootWindow.saveSettings() }   // save once dragging stops
+    readonly property alias effects: effectsService
+    EffectsService { id: effectsService; host: rootWindow }
 
     // =====================================================================
     //  [19] LAUNCHER EXTRAS

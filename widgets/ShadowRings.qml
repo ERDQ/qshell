@@ -11,10 +11,10 @@ Item {
     property var host: null
     property real cornerRadius: 0
     Repeater {
-        model: (self.host && self.host.shadowEnabled && self.host.shadowLevel > 0) ? self.host.shadowRings : 0
+        model: (self.host && self.host.shadowEnabled && self.host.shadowLevel > 0) ? self.host.effects.shadowRings : 0
         delegate: Rectangle {
             required property int index
-            property real step: self.host.shadowSize / self.host.shadowRings
+            property real step: self.host.shadowSize / self.host.effects.shadowRings
             property real m: (index + 1) * step
             anchors.fill: parent
             anchors.margins: -m
@@ -22,7 +22,7 @@ Item {
             antialiasing: true
             color: "transparent"
             border.width: m + 1
-            border.color: Qt.rgba(0, 0, 0, self.host.shadowAlpha(index))
+            border.color: Qt.rgba(0, 0, 0, self.host.effects.shadowAlpha(index))
         }
     }
 }
