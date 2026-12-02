@@ -27,7 +27,7 @@ Scope {
     property int lockBlur: 40                // wallpaper blur on the lock screen in %, 0 = sharp (Config > Extras)
     property int lockGlow: 60                // accent glow around the big clock in %, 0 = off (Config > Extras)
     property bool lockHideWindows: true      // the lock screen covers the windows with the (blurred) wallpaper; off: they stay visible behind it (Config > Extras)
-    property bool lockMediaGuard: true       // idle lock waits while a player (video) is playing
+    property bool lockMediaGuard: true       // idle lock waits while something other than Navidrome plays sound
     property double lockStartMs: 0           // when lockNow() last ran
     property bool lockActive: false          // the lock screen is up
     property var lockPrevWs: null            // workspace to come back to: { id, name }
@@ -77,10 +77,10 @@ Scope {
     readonly property bool lockClockHidden: lockPillClockOff
 
     // ext-idle-notify (Hyprland supports it). respectInhibitors: a video player / browser that inhibits idle prevents the lock,
-    // exactly like it would with hypridle. Not every player does that, so there are two more guards: the monitor is switched off while
-    // a window is fullscreen and while the screen is locked (the idle time starts again afterwards), and before locking, the media
-    // players are asked: while one is "Playing" the lock waits and asks again every 30 s (Config > Extras can turn this off).
-    // The Navidrome music client does not count (music should not keep the screen unlocked).
+    // exactly like it would with hypridle. Not every app does that, so there are two more guards: the monitor is switched off while
+    // a window is fullscreen and while the screen is locked (the idle time starts again afterwards), and before locking,
+    // audioPlaying() asks whether anything makes sound: then the lock waits and asks again every 30 s (Config > Extras can turn
+    // this off). The Navidrome music client does not count (music should not keep the screen unlocked).
     IdleMonitor {
         id: lockIdleMon
         enabled: mod.host.settingsLoaded && mod.lockEnabled && !mod.host.fullscreenActive && !mod.lockActive
@@ -95,22 +95,34 @@ Scope {
         if (!lockMediaProc.running) lockMediaProc.running = true;
     }
 
+    // Is anything other than the Navidrome client making sound? Two sources, either one is enough:
+    //   - the audio streams (pactl): every app that plays sound, with or without media controls. A paused stream is "corked",
+    //     a muted one is not heard: neither counts.
+    //   - media players (playerctl, if installed): also catches a video that plays muted.
+    function audioPlaying(text) {
+        var parts = String(text).split("@@PLAYERS@@");
+        var streams = parts[0].split(/^Sink Input #/m);
+        for (var i = 1; i < streams.length; i++) {
+            var s = streams[i];
+            if (!/^\s*Corked: no\s*$/m.test(s) || /^\s*Mute: yes\s*$/m.test(s)) continue;
+            if (/^\s*(application\.name|node\.name) = ".*navidrome.*"\s*$/mi.test(s)) continue;
+            return true;
+        }
+        var lines = (parts[1] || "").split("\n");
+        for (var j = 0; j < lines.length; j++) {
+            var l = lines[j].trim();
+            var sep = l.lastIndexOf("|");
+            if (sep >= 0 && l.substring(sep + 1) === "Playing" && !/navidrome/i.test(l.substring(0, sep))) return true;
+        }
+        return false;
+    }
+
     Process {
         id: lockMediaProc
-        command: ["bash", "-c", "playerctl -a metadata --format '{{playerName}}|{{status}}' 2>/dev/null; true"]
+        command: ["bash", "-c", "LC_ALL=C pactl list sink-inputs 2>/dev/null; echo @@PLAYERS@@; playerctl -a metadata --format '{{playerName}}|{{status}}' 2>/dev/null; true"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var playing = false;
-                var lines = this.text.split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var l = lines[i].trim();
-                    if (l === "") continue;
-                    var sep = l.lastIndexOf("|");
-                    var name = sep >= 0 ? l.substring(0, sep) : l;
-                    var st = sep >= 0 ? l.substring(sep + 1) : "";
-                    if (st === "Playing" && !/navidrome/i.test(name)) playing = true;
-                }
-                if (playing) lockMediaRetry.restart();      // watching something: ask again in 30 s
+                if (mod.audioPlaying(this.text)) lockMediaRetry.restart();      // something is playing: ask again in 30 s
                 else if (lockIdleMon.isIdle) mod.lockStart();
             }
         }

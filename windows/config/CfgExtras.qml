@@ -330,7 +330,7 @@ Row {
 
         CfgToggleRow {
             rootWindow: self.rootWindow
-            label: "Do not start the screensaver while a video / media is playing"
+            label: "Do not start the screensaver while sound or video is playing"
             checked: rootWindow.screenLock.lockMediaGuard
             onToggled: { rootWindow.screenLock.lockMediaGuard = !rootWindow.screenLock.lockMediaGuard; rootWindow.saveSettings(); }
         }

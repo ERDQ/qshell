@@ -236,7 +236,7 @@ Singleton {
         "Day name": "Gün adı",
         "Delete": "Sil",
         "Desktop dot duration": "Masaüstü nokta süresi",
-        "Do not start the screensaver while a video / media is playing": "Video / medya oynarken ekran koruyucuyu başlatma",
+        "Do not start the screensaver while sound or video is playing": "Ses veya video oynarken ekran koruyucuyu başlatma",
         "Entries listed when you type \"clipboard\"": "Başlatıcıya \"clipboard\" yazınca listelenen kayıt sayısı",
         "Expressive": "Etkileyici",
         "Fidelity": "Sadakat",
