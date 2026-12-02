@@ -38,7 +38,7 @@ Item {
             anchors.left: btTitle.right
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            anchors.right: rootWindow.kbBatShown ? kbBatChip.left : btPair.left   // aula-or: anchors.right: btPair.left
+            anchors.right: rootWindow.aula.kbBatShown ? kbBatChip.left : btPair.left   // aula-or: anchors.right: btPair.left
             anchors.rightMargin: 8
             elide: Text.ElideRight
             text: I18n.tr("Paired devices  ·  click to connect / disconnect")
@@ -98,7 +98,7 @@ Item {
         // Aula F75 Max battery (from aula-rgb --battery)
         Rectangle {
             id: kbBatChip
-            visible: rootWindow.kbBatShown
+            visible: rootWindow.aula.kbBatShown
             anchors.right: btPair.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
@@ -109,8 +109,8 @@ Item {
             Text {
                 id: kbBatText
                 anchors.centerIn: parent
-                text: "KB " + rootWindow.kbBattery + "%"
-                color: rootWindow.kbBattery <= 20 ? "#F38BA8" : rootWindow.themeAccent
+                text: "KB " + rootWindow.aula.kbBattery + "%"
+                color: rootWindow.aula.kbBattery <= 20 ? "#F38BA8" : rootWindow.themeAccent
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: 11
                 font.bold: true

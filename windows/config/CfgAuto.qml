@@ -82,7 +82,7 @@ Row {
         // >>> aula
         // ---- Aula F75 Max keyboard: where its color comes from (only when Config > Extras > keyboard is on) ----
         Column {
-            visible: rootWindow.kbEnabled
+            visible: rootWindow.aula.kbEnabled
             width: parent.width
             spacing: 10
             Text {
@@ -102,7 +102,7 @@ Row {
                         width: 108
                         height: 38
                         radius: rootWindow.radiusM
-                        property bool sel: rootWindow.kbColorMode === index
+                        property bool sel: rootWindow.aula.kbColorMode === index
                         color: sel ? rootWindow.themeAccent : (kbAutoMouse.containsMouse ? rootWindow.themeSurfaceHi : rootWindow.themeAltBg)
                         Behavior on color { ColorAnimation { duration: rootWindow.ui(150) } }
                         Text {
@@ -121,7 +121,7 @@ Row {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: rootWindow.setKbColorMode(index)
+                            onClicked: rootWindow.aula.setKbColorMode(index)
                         }
                     }
                 }

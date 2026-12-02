@@ -4,7 +4,7 @@ import Quickshell.Io
 
 // ---------------------------------------------------------------------
 // ModKeyboard - backend of the Aula F75 Max backlight (needs ~/.local/bin/aula-rgb and the 2.4G dongle).
-// Created by CoreState.qml > Core02KittyColorSync (Instantiator) ONLY while the keyboard feature is on (Config > Extras, rootWindow.kbEnabled).
+// Created by CoreState.qml > Core02KittyColorSync (Instantiator) ONLY while the keyboard feature is on (Config > Extras, rootWindow.aula.kbEnabled).
 // With it off this file is never loaded: no process, no timer, no connection to the shell's colors.
 // What stays on `host` (rootWindow), because the Keyboard tab, the Config pages and the settings file use it: kbEnabled, kbColorMode,
 // kbManualHex, kbMode, kbBattery, kbCurrentHex, kbColorArgs() and the setKb* functions.
@@ -45,8 +45,8 @@ Scope {
         interval: 0
         repeat: false
         onTriggered: {
-            if (!mod.host.settingsLoaded || mod.host.kbColorMode === 0) return;   // off = never touch the keyboard on its own
-            mod.host.kbPushColor();
+            if (!mod.host.settingsLoaded || mod.host.aula.kbColorMode === 0) return;   // off = never touch the keyboard on its own
+            mod.host.aula.kbPushColor();
         }
     }
 
@@ -54,23 +54,26 @@ Scope {
         target: mod.host
         function onWpColorChanged() { debounce.restart(); }
         function onBgHexChanged() { debounce.restart(); }
+    }
+    Connections {
+        target: mod.host.aula
         function onKbColorModeChanged() { debounce.restart(); }
     }
 
     Process {
         id: kbProc
         property var args: []
-        command: [mod.host.kbBin].concat(args)
+        command: [mod.host.aula.kbBin].concat(args)
         onRunningChanged: { if (!running) mod.pump(); }
     }
 
     Process {
         id: kbBatProc
-        command: [mod.host.kbBin, "--battery"]
+        command: [mod.host.aula.kbBin, "--battery"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var n = parseInt(this.text.trim());
-                mod.host.kbBattery = isNaN(n) ? -1 : n;
+                mod.host.aula.kbBattery = isNaN(n) ? -1 : n;
             }
         }
         onRunningChanged: { if (!running) mod.pump(); }
@@ -95,7 +98,7 @@ Scope {
             onStreamFinished: {
                 try {
                     var j = JSON.parse(this.text);
-                    if (typeof j.mode === "number") mod.host.kbMode = j.mode;
+                    if (typeof j.mode === "number") mod.host.aula.kbMode = j.mode;
                 } catch (e) {}
             }
         }

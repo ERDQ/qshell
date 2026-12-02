@@ -192,8 +192,8 @@ Row {
         CfgToggleRow {
             rootWindow: self.rootWindow
             label: "Aula F75 Max keyboard RGB (needs aula-rgb)"
-            checked: rootWindow.kbEnabled
-            onToggled: { rootWindow.kbEnabled = !rootWindow.kbEnabled; rootWindow.saveSettings(); }
+            checked: rootWindow.aula.kbEnabled
+            onToggled: { rootWindow.aula.kbEnabled = !rootWindow.aula.kbEnabled; rootWindow.saveSettings(); }
         }
         // <<< aula
 

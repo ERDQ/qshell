@@ -38,11 +38,11 @@ Scope {
         flag("autohide", "autoHideIsland"),
         flag("hoveronly", "islandHoverOnly"),
         flag("servermode", "serverMode"),
-        flag("kbenabled", "kbEnabled"),   // aula
-        intz("kbcolormode", "kbColorMode", 0, 2, 2),   // aula
-        color("kbcolor", "kbManualHex"),   // aula
-        entry("kbmode", function() { return host.kbMode; },   // aula
-              function(v) { var km = parseInt(v); if (host.kbMode < 0 && host.kbModeName(km) !== "") host.kbMode = km; }),   // aula-rgb's state file wins when it exists   // aula
+        flag("kbenabled", "aula.kbEnabled"),   // aula
+        intz("kbcolormode", "aula.kbColorMode", 0, 2, 2),   // aula
+        color("kbcolor", "aula.kbManualHex"),   // aula
+        entry("kbmode", function() { return host.aula.kbMode; },   // aula
+              function(v) { var km = parseInt(v); if (host.aula.kbMode < 0 && host.aula.kbModeName(km) !== "") host.aula.kbMode = km; }),   // aula-rgb's state file wins when it exists   // aula
         text("navuser", "navidromeUser"),
         // only written while there is no keyring (see CoreState.qml > SECRETS)
         entry("navpass", function() { return host.secretToolOk ? null : host.navidromePass.replace(/[\r\n]/g, ""); },
@@ -114,7 +114,7 @@ Scope {
         flagOn("showbt", "showBtTab"),
         entry("showwifi", function() { return host.showWifiTab ? "1" : "0"; }, function(v) { host.showWifiTab = (v === "1"); }),
         // old keys, only read
-        entry("kbsync", null, function(v) { if (v === "0") host.kbColorMode = 0; }),   // old setting: sync off   // aula
+        entry("kbsync", null, function(v) { if (v === "0") host.aula.kbColorMode = 0; }),   // old setting: sync off   // aula
         entry("anim", null, function(v) { host.animFromStringLegacy(v); })
     ]
 

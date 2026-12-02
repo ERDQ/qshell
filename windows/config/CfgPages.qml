@@ -80,8 +80,8 @@ Item {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            text: (rootWindow.kbModeName(rootWindow.kbMode) !== "" ? I18n.tr("Current: ") + rootWindow.kbModeName(rootWindow.kbMode)
-                  : (rootWindow.kbMode >= 0 ? I18n.tr("Current mode ignores colors, pick another one") : I18n.tr("Pick an effect")))
+            text: (rootWindow.aula.kbModeName(rootWindow.aula.kbMode) !== "" ? I18n.tr("Current: ") + rootWindow.aula.kbModeName(rootWindow.aula.kbMode)
+                  : (rootWindow.aula.kbMode >= 0 ? I18n.tr("Current mode ignores colors, pick another one") : I18n.tr("Pick an effect")))
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
@@ -97,8 +97,8 @@ Item {
             Text {
                 id: kbmBatText
                 anchors.centerIn: parent
-                text: I18n.tr("Battery  ") + (rootWindow.kbBattery >= 0 ? rootWindow.kbBattery + "%" : "\u2013")
-                color: (rootWindow.kbBattery >= 0 && rootWindow.kbBattery <= 20) ? "#F38BA8" : rootWindow.themeAccent
+                text: I18n.tr("Battery  ") + (rootWindow.aula.kbBattery >= 0 ? rootWindow.aula.kbBattery + "%" : "\u2013")
+                color: (rootWindow.aula.kbBattery >= 0 && rootWindow.aula.kbBattery <= 20) ? "#F38BA8" : rootWindow.themeAccent
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: 11
                 font.bold: true
@@ -119,7 +119,7 @@ Item {
                 width: 168
                 height: 40
                 radius: rootWindow.radiusM
-                property bool sel: rootWindow.kbMode === modelData.id
+                property bool sel: rootWindow.aula.kbMode === modelData.id
                 color: sel ? rootWindow.themeAccent : (kbmMouse.containsMouse ? rootWindow.themeSurfaceHi : rootWindow.themeAltBg)
                 Behavior on color { ColorAnimation { duration: rootWindow.ui(150) } }
                 Text {
@@ -138,7 +138,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: rootWindow.setKbMode(modelData.id)
+                    onClicked: rootWindow.aula.setKbMode(modelData.id)
                 }
             }
         }

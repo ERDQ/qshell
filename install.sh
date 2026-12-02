@@ -355,7 +355,7 @@ choose_aula() {
 #   some code   // aula-or: other   the line becomes "other"
 strip_aula() {             # strip_aula <dir>
     local dir="$1" f
-    rm -f "$dir/modules/ModKeyboard.qml" "$dir/windows/config/CfgKbColors.qml" "$dir/scripts/aula-rgb" "$dir/README.md" "$dir/CHANGELOG.md" "$dir/install.sh"
+    rm -f "$dir/modules/ModKeyboard.qml" "$dir/services/AulaService.qml" "$dir/windows/config/CfgKbColors.qml" "$dir/scripts/aula-rgb" "$dir/README.md" "$dir/CHANGELOG.md" "$dir/install.sh"
     rm -rf "$dir/docs" "$dir/tests" "$dir/.github"
     while IFS= read -r -d '' f; do
         awk '
@@ -368,7 +368,7 @@ strip_aula() {             # strip_aula <dir>
             END { if (skip) exit 1 }
         ' "$f" > "$f.tmp" && mv -f "$f.tmp" "$f" || { err "could not remove the keyboard parts from ${f#"$dir"/}"; return 1; }
     done < <(find "$dir" -name '*.qml' -print0)
-    if grep -rqE 'ModKeyboard|CfgKbColors|aula-rgb|kbEnabled|kbBattery|kbModeList' "$dir"; then
+    if grep -rqE 'ModKeyboard|AulaService|CfgKbColors|aula-rgb|kbEnabled|kbBattery|kbModeList' "$dir"; then
         err "keyboard parts are left in the downloaded copy: nothing was installed"; return 1
     fi
     ok "installed without anything for the Aula keyboard"

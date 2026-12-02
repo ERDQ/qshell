@@ -988,7 +988,7 @@ CoreState {
         var out = [];
         for (var i = 0; i < cfgSubTabs.length; i++) {
             var id = cfgSubTabs[i].id;
-            if (!kbEnabled && (id === "kbmodes" || id === "kbcolors")) continue;   // aula
+            if (!aula.kbEnabled && (id === "kbmodes" || id === "kbcolors")) continue;   // aula
             out.push(cfgSubTabs[i]);
         }
         return out;

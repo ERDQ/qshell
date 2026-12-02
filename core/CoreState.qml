@@ -395,84 +395,9 @@ Scope {
     //       one send queue to the dongle and battery polling.
     //       UI: Keyboard tab and Configuration > Auto > Keyboard colors. Needs ~/.local/bin/aula-rgb.
     // =====================================================================
-    // ---- Aula F75 Max keyboard (needs ~/.local/bin/aula-rgb and the 2.4G dongle) ----
-    // Color source (Configuration > Auto > Keyboard colors): 0 = off (manual color from Keyboard > Colors),
-    // 1 = from theme (island background color), 2 = from wallpaper (color extracted from the applied wallpaper).
-    // The effect itself is remembered by aula-rgb; the shell only sends the mode / color you pick.
-    // MASTER SWITCH (Config > Extras, default OFF): only for people who own an Aula F75 Max and have aula-rgb. While it is off nothing in
-    // this section runs: no process, no polling, no Config pages, no battery badge.
-    property bool kbEnabled: false
+    readonly property alias aula: aulaService
+    AulaService { id: aulaService; host: rootWindow }
 
-    property int kbColorMode: 2
-
-    property string kbManualHex: "#ffffff"
-
-    property int kbMode: -1                                      // read from aula-rgb's state file at startup
-
-    property int kbBattery: -1                                   // -1 = unknown / keyboard asleep
-
-    readonly property bool kbBatShown: kbEnabled && kbBattery >= 0
-
-    readonly property string kbBin: homeDir + "/.local/bin/aula-rgb"
-
-    readonly property string kbCurrentHex: kbColorMode === 1 ? bgHex : (kbColorMode === 2 ? wpColor : kbManualHex)
-
-    function kbValidHex(h) { return /^#[0-9A-Fa-f]{6}$/.test(h); }
-
-    function kbModeName(id) {
-        for (var i = 0; i < kbModeList.length; i++) if (kbModeList[i].id === id) return kbModeList[i].name;
-        return "";
-    }
-
-    // The engine (send queue, aula-rgb processes, battery polling, color following) is modules/ModKeyboard.qml: it only exists while kbEnabled is on.
-    Instantiator {
-        id: kbModule
-        active: rootWindow.kbEnabled
-        model: 1
-        delegate: ModKeyboard { host: rootWindow }
-    }
-
-    function kbSend(args) { if (kbEnabled && kbModule.object) kbModule.object.send(args); }
-
-    function kbBatPoll() { if (kbEnabled && kbModule.object) kbModule.object.batPoll(); }
-
-    // asks the module to push the current color (merges several changes of one tick into one send)
-    function kbPoke() { if (kbEnabled && kbModule.object) kbModule.object.poke(); }
-
-    // "--mode N <hex>": the remembered mode is always sent along, so a wiped aula-rgb cache can never reset the effect
-    function kbColorArgs() {
-        var a = [];
-        if (kbModeName(kbMode) !== "") a.push("--mode", String(kbMode));
-        if (kbValidHex(kbCurrentHex)) a.push(kbCurrentHex);
-        return a;
-    }
-
-    function kbPushColor() { if (kbValidHex(kbCurrentHex)) kbSend(kbColorArgs()); }
-
-    // Off: freezes the color that is shown right now as the manual one (same as the shell's own Wallpaper colors)
-    function setKbColorMode(m) {
-        if (m === 0 && kbColorMode !== 0 && kbValidHex(kbCurrentHex)) kbManualHex = kbCurrentHex;
-        kbColorMode = m;
-        saveSettings();
-    }
-
-    // Picking a color by hand turns wallpaper / theme following off
-    function setKbManual(hex) {
-        kbManualHex = hex;
-        kbColorMode = 0;
-        saveSettings();
-        kbSend(kbColorArgs());
-    }
-
-    function setKbMode(id) {
-        kbMode = id;
-        saveSettings();               // remembered across reboots (also kept in aula-rgb's own state file)
-        kbSend(kbColorArgs());
-    }
-
-    onKbEnabledChanged: {
-        if (!kbEnabled && (cfgSub === "kbmodes" || cfgSub === "kbcolors")) cfgSub = "extras";     // switched off while on one of its pages
-    }
     // <<< aula
 
     // Both color sections show every color: their own palette first, then the other one's
@@ -558,7 +483,7 @@ Scope {
         bgHex = t.bg;
         accentHex = t.accent;
         themeAccent = t.accent;
-        kbColorMode = 1;              // keyboard stops following the wallpaper and takes the theme's color   // aula
+        aula.kbColorMode = 1;              // keyboard stops following the wallpaper and takes the theme's color   // aula
         saveSettings();
     }
 
@@ -616,7 +541,7 @@ Scope {
             if (!accentAuto) themeAccent = accentHex;
             borderDebounce.restart();
             accentFile.reload();   // always: the extracted wallpaper color is needed for the Auto tab and for switching modes
-            kbPoke();   // (does nothing while the keyboard feature is off)   // aula
+            aula.kbPoke();   // (does nothing while the keyboard feature is off)   // aula
             rootWindow.backlight.initBrightness();
             rootWindow.secretsProbe();
         }
@@ -1018,7 +943,7 @@ Scope {
 
     function cfgPageEnter() {
         if (cfgSub === "font") fonts.scanFonts();
-        if (kbEnabled && (cfgSub === "kbmodes" || cfgSub === "kbcolors")) kbBatPoll();   // aula
+        if (aula.kbEnabled && (cfgSub === "kbmodes" || cfgSub === "kbcolors")) aula.kbBatPoll();   // aula
         if (cfgSub === "anim") hyprAnim.reloadHyprAnim();
     }
 
@@ -1076,7 +1001,7 @@ Scope {
 
     function openCcTab(tab, sub) {
         if (tab === "config") { openConfigApp(sub); return; }
-        if (tab === "kb") { if (kbEnabled) openConfigApp(sub === "colors" ? "kbcolors" : "kbmodes"); return; }   // the keyboard settings live in Config (only with the keyboard feature on)   // aula
+        if (tab === "kb") { if (aula.kbEnabled) openConfigApp(sub === "colors" ? "kbcolors" : "kbmodes"); return; }   // the keyboard settings live in Config (only with the keyboard feature on)   // aula
         launcherVisible = false;
         powerVisible = false;
         clipboard.clipVisible = false;

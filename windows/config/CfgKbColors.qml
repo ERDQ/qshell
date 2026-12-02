@@ -41,8 +41,8 @@ Item {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            text: (rootWindow.kbColorMode === 0 ? I18n.tr("Manual color")
-                  : (rootWindow.kbColorMode === 1 ? I18n.tr("Following the theme") : I18n.tr("Following the wallpaper")) + "  \u00B7  " + I18n.tr("pick a color to switch to manual"))
+            text: (rootWindow.aula.kbColorMode === 0 ? I18n.tr("Manual color")
+                  : (rootWindow.aula.kbColorMode === 1 ? I18n.tr("Following the theme") : I18n.tr("Following the wallpaper")) + "  \u00B7  " + I18n.tr("pick a color to switch to manual"))
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
@@ -58,8 +58,8 @@ Item {
             Text {
                 id: kbcBatText
                 anchors.centerIn: parent
-                text: I18n.tr("Battery  ") + (rootWindow.kbBattery >= 0 ? rootWindow.kbBattery + "%" : "\u2013")
-                color: (rootWindow.kbBattery >= 0 && rootWindow.kbBattery <= 20) ? "#F38BA8" : rootWindow.themeAccent
+                text: I18n.tr("Battery  ") + (rootWindow.aula.kbBattery >= 0 ? rootWindow.aula.kbBattery + "%" : "\u2013")
+                color: (rootWindow.aula.kbBattery >= 0 && rootWindow.aula.kbBattery <= 20) ? "#F38BA8" : rootWindow.themeAccent
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: 11
                 font.bold: true
@@ -84,7 +84,7 @@ Item {
                 radius: 5
                 color: modelData
                 property color colorVal: Qt.color(modelData)
-                property bool sel: rootWindow.kbCurrentHex === modelData
+                property bool sel: rootWindow.aula.kbCurrentHex === modelData
                 border.width: (sel || kbcMouse.containsMouse) ? 2 : 0
                 border.color: rootWindow.themeFg
                 Text {
@@ -100,7 +100,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: rootWindow.setKbManual(modelData)
+                    onClicked: rootWindow.aula.setKbManual(modelData)
                 }
             }
         }
@@ -118,7 +118,7 @@ Item {
             width: 36
             height: 36
             radius: 10
-            color: rootWindow.kbCurrentHex !== "" ? rootWindow.kbCurrentHex : rootWindow.themeBorder
+            color: rootWindow.aula.kbCurrentHex !== "" ? rootWindow.aula.kbCurrentHex : rootWindow.themeBorder
             border.width: 1
             border.color: rootWindow.themeBorder
         }
@@ -128,7 +128,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             Text {
-                text: I18n.tr("Current color  ") + (rootWindow.kbCurrentHex !== "" ? rootWindow.kbCurrentHex.toUpperCase() : I18n.tr("none yet"))
+                text: I18n.tr("Current color  ") + (rootWindow.aula.kbCurrentHex !== "" ? rootWindow.aula.kbCurrentHex.toUpperCase() : I18n.tr("none yet"))
                 color: rootWindow.themeFg
                 font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
                 font.pixelSize: rootWindow.fsBody
