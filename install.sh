@@ -15,7 +15,7 @@
 #   ./install.sh --no-fetch      do not build "fetch" (the logo in the control center / lock screen / widget)
 #   ./install.sh --no-start      do not start the shell at the end
 #
-# It downloads the config, builds the screensaver shader (its GLSL source is kept in this script, see write_gradtext_frag; needs qsb - found
+# It downloads the config, builds the screensaver shader from shaders/gradtext.frag (needs qsb - found
 # automatically), copies it to ~/.config/quickshell (an existing folder is moved aside first, never deleted) and builds fetch.
 # It does NOT install any font: the shell's icons need the JetBrainsMono Nerd Font.
 #
@@ -308,40 +308,10 @@ install_qsb() {            # the package that contains qsb, per distro
     esac
 }
 
-# the shader of the screensaver clock (gradtext.frag): fills the digits with a vertical 3-stop gradient
-write_gradtext_frag() {    # write_gradtext_frag <file>
-    cat > "$1" <<'GLSL'
-#version 440
-// gradtext.frag - fills the digits with a vertical 3-stop gradient.
-// The digit item (white text, native anti-aliased rendering) is the source; its ALPHA is multiplied by the gradient,
-// so the edge keeps the text renderer's own anti-aliasing (no threshold, no feather, no dark fringe).
-layout(location = 0) in vec2 qt_TexCoord0;
-layout(location = 0) out vec4 fragColor;
-
-layout(std140, binding = 0) uniform buf {
-    mat4 qt_Matrix;
-    float qt_Opacity;
-    vec4 cTop;
-    vec4 cMid;
-    vec4 cBottom;
-    float midPos;
-};
-layout(binding = 1) uniform sampler2D src;
-
-void main() {
-    float a = texture(src, qt_TexCoord0).a;
-    float y = clamp(qt_TexCoord0.y, 0.0, 1.0);
-    vec3 c = (y < midPos)
-        ? mix(cTop.rgb, cMid.rgb, y / midPos)
-        : mix(cMid.rgb, cBottom.rgb, (y - midPos) / (1.0 - midPos));
-    fragColor = vec4(c * a, a) * qt_Opacity;   // premultiplied alpha
-}
-GLSL
-}
-
 build_shader() {           # build_shader <dir that gets gradtext.frag.qsb>
-    local dir="$1" qsb tmp
+    local dir="$1" qsb
     info "Screensaver shader (gradtext.frag.qsb)"
+    if [ "$DRY" = 0 ] && [ ! -f "$dir/gradtext.frag" ]; then warn "no shader source: the ready-made gradtext.frag.qsb stays in use"; return 0; fi
     if ! qsb="$(find_qsb)"; then
         if [ "$NO_DEPS" = 0 ] && ask "qsb was not found. Install it (Qt Shader Baker)?"; then
             install_qsb
@@ -354,16 +324,14 @@ build_shader() {           # build_shader <dir that gets gradtext.frag.qsb>
     fi
     ok "qsb: $qsb"
     if [ "$DRY" = 1 ]; then
-        echo "  \$ qsb --glsl \"100 es,120,150\" --hlsl 50 --msl 12 -o $dir/gradtext.frag.qsb gradtext.frag   (GLSL source: write_gradtext_frag in this script)"
+        echo "  \$ qsb --glsl \"100 es,120,150\" --hlsl 50 --msl 12 -o $dir/gradtext.frag.qsb gradtext.frag   "
         return 0
     fi
-    tmp="$(mktemp -d)"; write_gradtext_frag "$tmp/gradtext.frag"
-    if ( cd "$tmp" && "$qsb" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$dir/gradtext.frag.qsb" gradtext.frag ); then
+    if ( cd "$dir" && "$qsb" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o gradtext.frag.qsb gradtext.frag ); then
         ok "gradtext.frag.qsb built"
     else
         err "qsb failed: the ready-made gradtext.frag.qsb stays in use"
     fi
-    rm -rf "$tmp"
 }
 
 # ------------------------------------------------------------------ Aula F75 Max keyboard

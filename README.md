@@ -32,6 +32,7 @@ Interface in English or Türkçe.
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/ERDQ/qshell/main/install.sh
+less install.sh                                 # it is worth reading a script before you run it
 bash install.sh                                 # asks before each step, downloads, installs and starts the shell
 ```
 
@@ -56,8 +57,8 @@ On Arch (and Arch based distros) everything is automatic. On Debian / Fedora / o
 - **Optional:** mpv (Navidrome), cava (visualizer), kitty, jq, ffmpeg, blueman, mpvpaper, neowall, ImageMagick, libsecret (`secret-tool`),
   [fetch](https://github.com/areofyl/fetch) + fastfetch (3D logo).
 - **Font:** the icons need the **JetBrainsMono Nerd Font**. Install it yourself, the installer does not.
-- **Screensaver shader:** its GLSL source is inside `install.sh` (`write_gradtext_frag`). The installer bakes it into `gradtext.frag.qsb` with `qsb` (Qt Shader Baker, found
-  automatically, nothing to add to your PATH). A ready-made `gradtext.frag.qsb` is included as a fallback.
+- **Screensaver shader:** the source is `shaders/gradtext.frag`. The installer bakes it into `gradtext.frag.qsb` with `qsb` (Qt Shader Baker, found
+  automatically). A ready-made `.qsb` is included for installs without `qsb`; GitHub checks that the source still compiles.
 
 ## Settings
 
@@ -157,7 +158,7 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | `windows/config/` | The Config window and one file per page / control. |
 | `widgets/` | Visuals shared between windows. |
 | `scripts/` | `aula-rgb`, `qs-shader.sh`, `qs-longcmd.sh`, `qs-longcmd.fish`. |
-| `shaders/` | Baked screensaver shader (rebuilt by the installer, which holds the source). |
+| `shaders/` | Screensaver shader: source and the ready-made baked file. |
 | `docs/` | Screenshots. |
 | `tests/` | `check.sh`: syntax, translations and the keyboard-free build; GitHub runs it on every push. |
 | `install.sh` | Installer. |

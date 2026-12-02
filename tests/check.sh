@@ -28,6 +28,14 @@ python3 -I "$ROOT/tests/translations.py" || FAIL=1
 echo "== service members"
 python3 -I "$ROOT/tests/services.py" || FAIL=1
 
+echo "== screensaver shader"
+QSB="$(command -v qsb || command -v qsb6 || echo /usr/lib/qt6/bin/qsb)"
+if [ -x "$QSB" ]; then
+    ( cd "$ROOT/shaders" && "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$TMP/gradtext.frag.qsb" gradtext.frag ) || bad "gradtext.frag does not compile"
+else
+    echo "qsb not found: skipped"
+fi
+
 echo "== the build without the Aula keyboard"
 mkdir -p "$TMP/home"
 if env -i HOME="$TMP/home" PATH="$PATH" SHELL=/bin/false QS_TARGET="$TMP/out" \
