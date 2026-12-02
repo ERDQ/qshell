@@ -25,6 +25,9 @@ qml_syntax "$ROOT"
 echo "== translations"
 python3 -I "$ROOT/tests/translations.py" || FAIL=1
 
+echo "== service members"
+python3 -I "$ROOT/tests/services.py" || FAIL=1
+
 echo "== the build without the Aula keyboard"
 mkdir -p "$TMP/home"
 if env -i HOME="$TMP/home" PATH="$PATH" SHELL=/bin/false QS_TARGET="$TMP/out" \

@@ -14,6 +14,7 @@ Scope {
     property bool hasBacklight: false       // true => brightnessctl, false => hyprsunset
     property bool backlightChecked: false
     property int softBrightness: 100        // value saved in software mode
+    property alias updateCcProc: updateCcProc   // re-reads the backlight (run when the control center opens)
 
     // ---------------- Brightness (brightnessctl + hyprsunset) ----------------
     // We only look at the "backlight" class; otherwise brightnessctl would pick LED devices
