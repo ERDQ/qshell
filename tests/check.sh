@@ -36,6 +36,37 @@ else
     echo "qsb not found: skipped"
 fi
 
+echo "== the installer only installs what is missing"
+mkdir -p "$TMP/fake" "$TMP/deps"
+printf 'ID=arch\n' > "$TMP/os-release"
+# a pretend pacman: everything is installed (hyprland through a package that provides it) except cava and playerctl
+cat > "$TMP/fake/pacman" <<'FAKE'
+#!/usr/bin/env bash
+case "$1" in
+    -T)  case "$2" in cava|playerctl) exit 127 ;; esac ;;
+    -Qqo) echo hyprland-git ;;
+esac
+exit 0
+FAKE
+for t in bash env id cat sed grep sort head dirname mktemp rm printf; do ln -s "$(command -v "$t")" "$TMP/fake/$t" 2>/dev/null; done
+printf '#!/usr/bin/env bash\n' > "$TMP/fake/Hyprland"; printf '#!/usr/bin/env bash\n"$@"\n' > "$TMP/fake/sudo"
+chmod +x "$TMP/fake/pacman" "$TMP/fake/Hyprland" "$TMP/fake/sudo"
+deps() { env -i HOME="$TMP/deps" PATH="$TMP/fake" QS_OS_RELEASE="$TMP/os-release" bash "$ROOT/install.sh" --dry-run --yes --no-copy "$@" 2>&1; }
+OUT="$(deps)"
+grep -q 'required and missing: playerctl$' <<<"$OUT" || bad "installer: wrong list of required packages"
+grep -q 'pacman -S --needed --noconfirm playerctl$' <<<"$OUT" || bad "installer: installs more than the missing required package"
+grep -q 'hyprland-git (from the AUR' <<<"$OUT" || bad "installer: a Hyprland from the AUR is not recognised"
+grep -qF '\__, /____/' <<<"$OUT" || bad "installer: no banner"
+grep -q 'pacman -S --needed --noconfirm playerctl cava$' <<<"$(deps --optional --no-fetch)" || bad "installer: --optional"
+
+echo "== the installer's laptop switch"
+for want in 1 0; do
+    flag=--laptop; [ "$want" = 0 ] && flag=--no-laptop
+    env -i HOME="$TMP/lap" PATH="$PATH" SHELL=/bin/false QS_TARGET="$TMP/lapout$want" \
+        bash "$ROOT/install.sh" --local --no-aula "$flag" --no-deps --no-fetch --no-start --yes > "$TMP/laptop.log" 2>&1
+    grep -qx "laptop=$want" "$TMP/lap/.config/qs-shell/config" 2>/dev/null || { bad "install.sh $flag"; tail -20 "$TMP/laptop.log"; }
+done
+
 echo "== the build without the Aula keyboard"
 mkdir -p "$TMP/home"
 if env -i HOME="$TMP/home" PATH="$PATH" SHELL=/bin/false QS_TARGET="$TMP/out" \

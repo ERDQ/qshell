@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.data
 
 // ---------------------------------------------------------------------
-// EffectsService - blur, glass and shadow: the sliders of Config > Effects and the numbers the shadow rings use.
+// EffectsService - hyprglass glass and shadow: the sliders of Config > Effects and the numbers the shadow rings use.
 // One instance, rootWindow.effects.
 // ---------------------------------------------------------------------
 Scope {

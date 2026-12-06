@@ -26,6 +26,8 @@ Scope {
         case "night": return nightLight;
         case "ada": return mod.host.autoHideIsland;
         case "wpaccent": return mod.host.accentAuto;
+        case "gamemode": return mod.host.gameMode.active;
+        case "profile": return mod.host.laptop.hasProfiles && mod.host.laptop.profile !== "balanced";
         }
         return false;
     }
@@ -38,6 +40,8 @@ Scope {
         case "night": return "󰖔";
         case "ada": return mod.host.autoHideIsland ? "󰈉" : "󰈈";
         case "wpaccent": return "󰸉";
+        case "gamemode": return "󰊴";
+        case "profile": return mod.host.laptop.hasProfiles ? mod.host.laptop.profileIcon() : mod.host.laptop.batteryIcon();
         }
         return "";
     }
@@ -50,11 +54,18 @@ Scope {
         case "night": return nightLight ? nightTemp + "K" : "Off";
         case "ada": return !mod.host.autoHideIsland ? "Fixed" : (mod.host.islandHoverOnly ? "Hidden (hover)" : "Auto-hide");
         case "wpaccent": return mod.host.accentAuto ? "On" : (mod.host.themeName !== "" ? "Theme" : "Off");
+        case "gamemode": return mod.host.gameMode.sub();
+        case "profile": {
+            var bat = mod.host.laptop.hasBattery ? mod.host.laptop.percent + "%" : "";
+            if (!mod.host.laptop.hasProfiles) return bat !== "" ? bat : "N/A";
+            return mod.host.laptop.profileName();
+        }
         }
         return "";
     }
 
     function tileLabel(m) {
+        if (m.id === "profile") return mod.host.laptop.hasBattery ? I18n.tr("Power") + " " + mod.host.laptop.percent + "%" : I18n.tr("Power");
         if (m.id === "wifi") return mod.host.hasWifi ? "Wi-Fi" : "Ethernet";
         return m.label;
     }
@@ -83,6 +94,8 @@ Scope {
         case "night": toggleNightLight(); break;
         case "ada": cycleIslandMode(); break;
         case "wpaccent": mod.host.setAccentAuto(!mod.host.accentAuto); break;
+        case "gamemode": mod.host.gameMode.toggle(); break;
+        case "profile": mod.host.laptop.cycleProfile(); break;
         }
     }
 

@@ -48,7 +48,7 @@ CoreState {
     readonly property var animEff: hyprActive ? hyprDerived
                                    : (animPresetIdx >= 0 && animPresetIdx < animPresets.length ? animPresets[animPresetIdx] : animCustom)
 
-    readonly property bool animEnabled: hyprActive ? hyprAnim.hyprWsEnabled : true
+    readonly property bool animEnabled: (hyprActive ? hyprAnim.hyprWsEnabled : true) && !gameMode.active   // Game Mode: no shell animations either
 
     readonly property int animMorphMs: animEff.morph
 
@@ -728,6 +728,7 @@ CoreState {
                     }
                 }
                 else if (cmd === "MEM_TRIM") { if (typeof gc === "function") gc(); }   // echo MEM_TRIM > $XDG_RUNTIME_DIR/qs-shell/fifo : free unused JS memory now
+                else if (cmd === "GAMEMODE") { gameMode.toggle(); }                   // Game Mode on/off (control center tile 6)
                 else if (cmd === "ISLAND_MODE") { tiles.cycleIslandMode(); }          // Fixed -> Auto-hide -> Hidden -> Fixed
                 else if (cmd === "TOGGLE_REC") { recorder.toggle(); }
                 else if (cmd === "LOCK" || cmd === "SCREENSAVER") { screenLock.lockStart(); }            // echo LOCK > $XDG_RUNTIME_DIR/qs-shell/fifo   (hypridle lock_cmd, keybind, ...)
@@ -932,6 +933,7 @@ CoreState {
     readonly property alias screenLock: lockService
     readonly property alias fetch: fetchService
     readonly property alias deps: depsService
+    readonly property alias laptop: laptopService
 
     FontService { id: fontsService; host: rootWindow }
     EffectsService { id: effectsService; host: rootWindow }
@@ -954,4 +956,5 @@ CoreState {
     LockService { id: lockService; host: rootWindow }
     FetchService { id: fetchService; host: rootWindow }
     DepsService { id: depsService; host: rootWindow }
+    LaptopService { id: laptopService; host: rootWindow }
 }

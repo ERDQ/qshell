@@ -80,7 +80,7 @@ Row {
         }
     }
 
-    // ---- left: blur ----
+    // ---- left: glass (hyprglass) ----
     Column {
         width: 340
         spacing: 8
@@ -91,7 +91,7 @@ Row {
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: I18n.tr("BLUR")
+                text: I18n.tr("GLASS")
                 color: rootWindow.themeAccent
                 font.family: rootWindow.uiFont
                 font.pixelSize: rootWindow.fsBody
@@ -133,7 +133,7 @@ Row {
             color: rootWindow.themeMuted
             font.family: rootWindow.uiFont; font.letterSpacing: rootWindow.fontSpacing
             font.pixelSize: rootWindow.fsSmall
-            text: I18n.tr("Lower opacity lets more of the blurred background show through. Blur must be turned on for this to have an effect.")
+            text: I18n.tr("The glass comes from the hyprglass Hyprland plugin (glass preset). Lower opacity lets more of it show through. Glass must be turned on for this to have an effect.")
         }
     }
 

@@ -11,7 +11,7 @@ Item {
     property var host: null
     property real cornerRadius: 0
     Repeater {
-        model: (self.host && self.host.shadowEnabled && self.host.shadowLevel > 0) ? self.host.effects.shadowRings : 0
+        model: (self.host && self.host.shadowEnabled && !self.host.gameMode.active && self.host.shadowLevel > 0) ? self.host.effects.shadowRings : 0
         delegate: Rectangle {
             required property int index
             property real step: self.host.shadowSize / self.host.effects.shadowRings

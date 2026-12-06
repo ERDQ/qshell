@@ -2,9 +2,15 @@
 # install.sh - downloads this Quickshell config from GitHub, installs what it needs, puts it in place and starts it.
 #
 #   ./install.sh                 interactive: asks before every step
-#   ./install.sh --yes           no questions (installs everything it can; no Aula keyboard unless --aula is given)
+#   ./install.sh --yes           no questions (installs the missing required packages; no Aula keyboard unless --aula is given)
+#   ./install.sh --optional      also install the missing optional programs (asked when neither this nor --no-optional is given)
+#   ./install.sh --no-optional   only what the shell needs
 #   ./install.sh --aula          you have an Aula F75 Max keyboard: install aula-rgb, its udev rule and switch the feature on
 #   ./install.sh --no-aula       you do not: the config is installed with every trace of that keyboard removed
+#   ./install.sh --laptop        laptop: battery and power profile (installs upower + power-profiles-daemon, switches it on)
+#   ./install.sh --no-laptop     no laptop support (asked when neither is given; --yes alone leaves it off)
+#   ./install.sh --glass         install the hyprglass Hyprland plugin (hyprpm) and give the island its "glass" (default with --yes)
+#   ./install.sh --no-glass      no hyprglass: the island stays opaque (asked when neither is given)
 #   ./install.sh --repo <url>    git repository to download from      (or QS_REPO=<url>)
 #   ./install.sh --branch <name> branch or tag to download
 #   ./install.sh --local         do not download: install the files next to this script
@@ -18,6 +24,8 @@
 # It downloads the config, builds the screensaver shader from shaders/gradtext.frag (needs qsb - found
 # automatically), copies it to ~/.config/quickshell (an existing folder is moved aside first, never deleted) and builds fetch.
 # It does NOT install any font: the shell's icons need the JetBrainsMono Nerd Font.
+# The island's glass is the hyprglass plugin (github.com/hyprnux/hyprglass, "glass" preset), not a compositor blur:
+# with --glass the plugin is built with hyprpm and ~/.config/hypr/qs-hyprglass.lua is loaded from hyprland.lua.
 #
 # Arch (and Arch based: CachyOS, EndeavourOS, Manjaro ...): everything is automatic (pacman + an AUR helper).
 # Debian / Ubuntu / Fedora / openSUSE: the packages that exist are installed, the rest (quickshell, awww, matugen)
@@ -38,19 +46,25 @@ OSREL="${QS_OS_RELEASE:-/etc/os-release}"
 REPO="${QS_REPO:-$DEFAULT_REPO}"
 BRANCH=""
 
-YES=0; DRY=0; CHECK=0; NO_DEPS=0; NO_COPY=0; NO_FETCH=0; NO_START=0; LOCAL=0; AULA=""
+YES=0; DRY=0; CHECK=0; NO_DEPS=0; NO_COPY=0; NO_FETCH=0; NO_START=0; LOCAL=0; AULA=""; LAPTOP=""; OPTIONAL=""; GLASS=""
 while [ $# -gt 0 ]; do
     case "$1" in
         -y|--yes) YES=1 ;;
         -n|--dry-run) DRY=1 ;;
         --check) CHECK=1 ;;
         --no-deps) NO_DEPS=1 ;;
+        --optional) OPTIONAL=1 ;;
+        --no-optional) OPTIONAL=0 ;;
         --no-copy) NO_COPY=1 ;;
         --no-fetch) NO_FETCH=1 ;;
         --no-start) NO_START=1 ;;
         --local) LOCAL=1 ;;
         --aula) AULA=1 ;;
         --no-aula) AULA=0 ;;
+        --laptop) LAPTOP=1 ;;
+        --no-laptop) LAPTOP=0 ;;
+        --glass) GLASS=1 ;;
+        --no-glass) GLASS=0 ;;
         --repo) [ $# -ge 2 ] || { echo "--repo needs a url"; exit 2; }; REPO="$2"; shift ;;
         --branch) [ $# -ge 2 ] || { echo "--branch needs a name"; exit 2; }; BRANCH="$2"; shift ;;
         -h|--help) [ -n "$SRC_DIR" ] && sed -n '2,/^# Test overrides/p' "$SELF" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -140,6 +154,9 @@ CHECKS=(
     "opt script     fetch logo (util-linux)"
     "opt fetch      3D logo in the control center / lock screen / widget (github.com/areofyl/fetch)"
     "opt fastfetch  gives fetch your distro logo"
+    "opt upower     battery (laptop support)"
+    "opt powerprofilesctl  power profiles (laptop support; power-profiles-daemon)"
+    "opt hyprpm     builds the hyprglass plugin: the island's glass (comes with Hyprland)"
 )
 
 check_programs() {
@@ -165,33 +182,77 @@ check_programs() {
 }
 
 # ------------------------------------------------------------------ packages
-# package names per family (a name that does not exist on your distro is skipped with a warning)
-ARCH_PKGS=(hyprland quickshell playerctl wireplumber libpulse brightnessctl networkmanager bluez bluez-utils blueman jq mpv ffmpeg cava kitty
-           wl-clipboard libnotify python curl git base-devel util-linux fontconfig pacman-contrib fastfetch
-           libsecret awww matugen)
-DEBIAN_PKGS=(playerctl wireplumber pulseaudio-utils brightnessctl network-manager bluez blueman jq mpv ffmpeg cava kitty wl-clipboard
-             libnotify-bin python3 curl git make gcc fontconfig fastfetch pkg-config libsecret-tools)
-FEDORA_PKGS=(playerctl wireplumber pulseaudio-utils brightnessctl NetworkManager bluez blueman jq mpv ffmpeg-free cava kitty wl-clipboard
-             libnotify python3 curl git make gcc fontconfig fastfetch pkgconf-pkg-config libsecret)
-SUSE_PKGS=(playerctl wireplumber pulseaudio-utils brightnessctl NetworkManager bluez blueman jq mpv ffmpeg cava kitty wl-clipboard
-           libnotify-tools python3 curl git make gcc fontconfig fastfetch pkg-config libsecret-tools)
+# "package:command" per family. REQ = the shell needs it, OPT = a feature needs it. Only what is MISSING gets installed:
+# a package counts as there when its command exists or the package manager says so (command "-" = ask the package manager only).
+ARCH_REQ=(hyprland:Hyprland quickshell:quickshell playerctl:playerctl wireplumber:wpctl libpulse:pactl brightnessctl:brightnessctl
+          networkmanager:nmcli bluez:- bluez-utils:bluetoothctl libnotify:notify-send wl-clipboard:wl-copy python:python3 curl:curl git:git
+          matugen:matugen awww:awww)
+ARCH_OPT=(jq:jq mpv:mpv ffmpeg:ffmpeg cava:cava kitty:kitty blueman:blueman-manager libsecret:secret-tool fastfetch:fastfetch
+          pacman-contrib:checkupdates util-linux:script fontconfig:fc-list)
+DEBIAN_REQ=(playerctl:playerctl wireplumber:wpctl pulseaudio-utils:pactl brightnessctl:brightnessctl network-manager:nmcli bluez:bluetoothctl
+            libnotify-bin:notify-send wl-clipboard:wl-copy python3:python3 curl:curl git:git)
+DEBIAN_OPT=(jq:jq mpv:mpv ffmpeg:ffmpeg cava:cava kitty:kitty blueman:blueman-manager libsecret-tools:secret-tool fastfetch:fastfetch fontconfig:fc-list)
+FEDORA_REQ=(playerctl:playerctl wireplumber:wpctl pulseaudio-utils:pactl brightnessctl:brightnessctl NetworkManager:nmcli bluez:bluetoothctl
+            libnotify:notify-send wl-clipboard:wl-copy python3:python3 curl:curl git:git)
+FEDORA_OPT=(jq:jq mpv:mpv ffmpeg-free:ffmpeg cava:cava kitty:kitty blueman:blueman-manager libsecret:secret-tool fastfetch:fastfetch fontconfig:fc-list)
+SUSE_REQ=(playerctl:playerctl wireplumber:wpctl pulseaudio-utils:pactl brightnessctl:brightnessctl NetworkManager:nmcli bluez:bluetoothctl
+          libnotify-tools:notify-send wl-clipboard:wl-copy python3:python3 curl:curl git:git)
+SUSE_OPT=(jq:jq mpv:mpv ffmpeg:ffmpeg cava:cava kitty:kitty blueman:blueman-manager libsecret-tools:secret-tool fastfetch:fastfetch fontconfig:fc-list)
 
-install_arch() {
-    info "Arch: installing packages"
+pkg_installed() {          # asks the package manager
+    case "$FAMILY" in
+        # -T also accepts what only PROVIDES the name: hyprland-git or quickshell-git from the AUR count
+        arch)        have pacman && pacman -T "$1" >/dev/null 2>&1 ;;
+        debian)      have dpkg-query && dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed' ;;
+        fedora|suse) have rpm && rpm -q --whatprovides "$1" >/dev/null 2>&1 ;;
+        *)           return 1 ;;
+    esac
+}
+
+present() {                # present <package> <command>
+    [ "$2" != "-" ] && have "$2" && return 0
+    [ "$2" = "Hyprland" ] && { have hyprland || have hyprctl; } && return 0
+    pkg_installed "$1"
+}
+
+missing_of() {             # missing_of <"package:command"...> -> fills MISSING with the packages that are not there
+    local e
+    MISSING=()
+    for e in "$@"; do present "${e%%:*}" "${e#*:}" || MISSING+=("${e%%:*}"); done
+}
+
+report_hyprland() {        # says where an existing Hyprland came from, so it is clear why it is left alone
+    local bin pkg=""
+    bin="$(command -v Hyprland 2>/dev/null || command -v hyprland 2>/dev/null || command -v hyprctl 2>/dev/null)"
+    if [ "$FAMILY" = arch ] && have pacman; then
+        [ -n "$bin" ] && pkg="$(pacman -Qqo "$bin" 2>/dev/null)"
+        if [ -n "$pkg" ]; then
+            if pacman -Qm "$pkg" >/dev/null 2>&1; then ok "Hyprland is already installed: $pkg (from the AUR or built locally) - left as it is"
+            else ok "Hyprland is already installed: $pkg (from a pacman repository) - left as it is"; fi
+            return 0
+        fi
+    fi
+    if [ -n "$bin" ]; then ok "Hyprland is already installed: $bin (not from a package) - left as it is"; return 0; fi
+    pkg_installed hyprland && { ok "Hyprland is already installed - left as it is"; return 0; }
+    return 1
+}
+
+install_arch() {           # install_arch <packages...>
     local helper=""
     have paru && helper=paru
     have yay && helper=yay
     local repo=() aur=() p
-    for p in "${ARCH_PKGS[@]}"; do
-        if pacman -Si "$p" >/dev/null 2>&1 || pacman -Sg "$p" >/dev/null 2>&1; then repo+=("$p"); else aur+=("$p"); fi
+    for p in "$@"; do
+        if pacman -Si "$p" >/dev/null 2>&1; then repo+=("$p"); else aur+=("$p"); fi
     done
-    [ ${#repo[@]} -gt 0 ] && run $SUDO pacman -S --needed --noconfirm "${repo[@]}" || warn "pacman reported a problem (see above)"
+    if [ ${#repo[@]} -gt 0 ]; then run $SUDO pacman -S --needed --noconfirm "${repo[@]}" || warn "pacman reported a problem (see above)"; fi
     if [ ${#aur[@]} -gt 0 ]; then
         if [ -z "$helper" ]; then
             warn "not in the official repos: ${aur[*]}  -> they come from the AUR, which needs an AUR helper"
             if ask "Install yay (AUR helper) now?"; then
                 local d; d="$(mktemp -d)"
-                run git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$d/yay-bin" \
+                run $SUDO pacman -S --needed --noconfirm base-devel git \
+                    && run git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$d/yay-bin" \
                     && (cd "$d/yay-bin" && run makepkg -si --noconfirm) && have yay && helper=yay
                 rm -rf "$d"
             fi
@@ -212,31 +273,59 @@ install_each() {           # install_each <install command...> -- <packages...> 
     for p in "$@"; do run "${cmd[@]}" "$p" || warn "$p could not be installed (maybe it has another name on this distro)"; done
 }
 
-install_debian() {
-    info "Debian / Ubuntu: installing packages"
-    run $SUDO apt-get update
-    install_each $SUDO apt-get install -y -- "${DEBIAN_PKGS[@]}"
-    MISSING_MANUAL+=("quickshell  -> https://quickshell.org (build from source, needs Qt 6.5+)"
-                     "awww        -> https://codeberg.org/LGFae/awww (cargo build)"
-                     "matugen     -> cargo install matugen   (or https://github.com/InioX/matugen/releases)")
+install_list() {           # install_list <packages...>   with this family's package manager
+    case "$FAMILY" in
+        arch)   install_arch "$@" ;;
+        debian) run $SUDO apt-get update; install_each $SUDO apt-get install -y -- "$@" ;;
+        fedora) install_each $SUDO dnf install -y -- "$@" ;;
+        suse)   install_each $SUDO zypper --non-interactive install -- "$@" ;;
+    esac
 }
 
-install_fedora() {
-    info "Fedora: installing packages"
-    install_each $SUDO dnf install -y -- "${FEDORA_PKGS[@]}"
-    if ! have quickshell && ask "Enable the quickshell COPR (errornointernet/quickshell) and install it?"; then
-        run $SUDO dnf copr enable -y errornointernet/quickshell && run $SUDO dnf install -y quickshell
+install_packages() {
+    local req opt want=()
+    case "$FAMILY" in
+        arch)   req=("${ARCH_REQ[@]}");   opt=("${ARCH_OPT[@]}") ;;
+        debian) req=("${DEBIAN_REQ[@]}"); opt=("${DEBIAN_OPT[@]}") ;;
+        fedora) req=("${FEDORA_REQ[@]}"); opt=("${FEDORA_OPT[@]}") ;;
+        suse)   req=("${SUSE_REQ[@]}");   opt=("${SUSE_OPT[@]}") ;;
+        *)      warn "unknown distro: install what the check below lists as missing yourself"; return 0 ;;
+    esac
+    info "Packages"
+    report_hyprland || true
+
+    missing_of "${req[@]}"
+    if [ ${#MISSING[@]} -eq 0 ]; then ok "every required package is there: nothing to install"
+    else
+        warn "required and missing: ${MISSING[*]}"
+        ask "Install these?" && want=("${MISSING[@]}")
     fi
-    MISSING_MANUAL+=("awww    -> https://codeberg.org/LGFae/awww (cargo build)"
-                     "matugen -> cargo install matugen   (or https://github.com/InioX/matugen/releases)")
-}
 
-install_suse() {
-    info "openSUSE: installing packages"
-    install_each $SUDO zypper --non-interactive install -- "${SUSE_PKGS[@]}"
-    MISSING_MANUAL+=("quickshell -> https://quickshell.org (build from source, needs Qt 6.5+)"
-                     "awww       -> https://codeberg.org/LGFae/awww (cargo build)"
-                     "matugen    -> cargo install matugen")
+    missing_of "${opt[@]}"
+    if [ ${#MISSING[@]} -gt 0 ]; then
+        warn "optional and missing: ${MISSING[*]}"
+        if [ -z "$OPTIONAL" ]; then
+            if ask_no "Install the optional ones too?"; then OPTIONAL=1; else OPTIONAL=0; fi
+        fi
+        [ "$OPTIONAL" = 1 ] && want+=("${MISSING[@]}")
+    elif [ -z "$OPTIONAL" ]; then
+        if ask_no "Install the optional extras too (fetch logo, shader baker)?"; then OPTIONAL=1; else OPTIONAL=0; fi
+    fi
+
+    [ ${#want[@]} -gt 0 ] && install_list "${want[@]}"
+
+    # things some distros have no package for
+    case "$FAMILY" in
+        fedora) if ! have quickshell && ask "Enable the quickshell COPR (errornointernet/quickshell) and install it?"; then
+                    run $SUDO dnf copr enable -y errornointernet/quickshell && run $SUDO dnf install -y quickshell
+                fi ;;
+    esac
+    if [ "$FAMILY" != arch ]; then
+        have quickshell || MISSING_MANUAL+=("quickshell -> https://quickshell.org (build from source, needs Qt 6.5+)")
+        have awww       || MISSING_MANUAL+=("awww       -> https://codeberg.org/LGFae/awww (cargo build)")
+        have matugen    || try_cargo_matugen || MISSING_MANUAL+=("matugen    -> cargo install matugen   (or https://github.com/InioX/matugen/releases)")
+    fi
+    present hyprland Hyprland || MISSING_MANUAL+=("hyprland   -> https://wiki.hypr.land/Getting-Started/Installation/")
 }
 
 # matugen can also be built with cargo when no package exists
@@ -259,6 +348,11 @@ install_fetch() {
         ask "Install fetch from the AUR (fetch-git)?" && run yay -S --needed --noconfirm fetch-git && return 0
     fi
     if ! { have git && have make && have gcc; }; then
+        local tools=()
+        case "$FAMILY" in arch) tools=(git base-devel) ;; debian|fedora|suse) tools=(git make gcc) ;; esac
+        [ ${#tools[@]} -gt 0 ] && ask "Building fetch needs ${tools[*]}. Install?" && install_list "${tools[@]}"
+    fi
+    if [ "$DRY" = 0 ] && ! { have git && have make && have gcc; }; then
         warn "building fetch needs git, make and gcc"; MISSING_MANUAL+=("fetch -> git clone https://github.com/areofyl/fetch && cd fetch && make && PREFIX=\$HOME/.local make install"); return 1
     fi
     ask "Build fetch from source and install it to ~/.local/bin?" || return 1
@@ -313,7 +407,7 @@ build_shader() {           # build_shader <dir that gets gradtext.frag.qsb>
     info "Screensaver shader (gradtext.frag.qsb)"
     if [ "$DRY" = 0 ] && [ ! -f "$dir/gradtext.frag" ]; then warn "no shader source: the ready-made gradtext.frag.qsb stays in use"; return 0; fi
     if ! qsb="$(find_qsb)"; then
-        if [ "$NO_DEPS" = 0 ] && ask "qsb was not found. Install it (Qt Shader Baker)?"; then
+        if [ "$NO_DEPS" = 0 ] && { [ "$OPTIONAL" = 1 ] || { [ -z "$OPTIONAL" ] && ask_no "qsb was not found. Install it (optional, Qt Shader Baker)?"; }; }; then
             install_qsb
             if ! qsb="$(find_qsb)"; then qsb=""; [ "$DRY" = 1 ] && qsb="qsb"; fi
         fi
@@ -388,12 +482,132 @@ install_aula() {           # install_aula <downloaded dir>
         rm -f "$tmp"
     fi
     # switch the feature on in the shell's settings file (Config > Extras)
+    set_setting kbenabled 1 && ok "keyboard RGB switched on"
+}
+
+set_setting() {            # set_setting <key> <value>: one line of the shell's settings file
     local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/qs-shell/config"
-    if [ "$DRY" = 1 ]; then echo "  \$ set kbenabled=1 in $cfg"; return 0; fi
+    if [ "$DRY" = 1 ]; then echo "  \$ set $1=$2 in $cfg"; return 0; fi
     ( umask 077; mkdir -p "$(dirname "$cfg")"; touch "$cfg" )
-    if grep -q '^kbenabled=' "$cfg"; then sed -i 's/^kbenabled=.*/kbenabled=1/' "$cfg"; else echo "kbenabled=1" >> "$cfg"; fi
+    if grep -q "^$1=" "$cfg"; then sed -i "s/^$1=.*/$1=$2/" "$cfg"; else echo "$1=$2" >> "$cfg"; fi
     chmod 600 "$cfg"
-    ok "keyboard RGB switched on"
+}
+
+# ------------------------------------------------------------------ laptop (optional)
+has_battery() {
+    local d
+    for d in "${QS_POWER_SUPPLY:-/sys/class/power_supply}"/BAT*; do [ -e "$d" ] && return 0; done
+    return 1
+}
+
+choose_laptop() {          # LAPTOP stays empty with --yes alone: the setting is not touched then
+    [ -n "$LAPTOP" ] && return 0
+    [ "$YES" = 1 ] && return 0
+    local q="Is this a laptop (battery and power profile support)?" hint="[y/N]" def=n r=""
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in tr*) q="Bu bir laptop mu (pil ve güç profili desteği)?" ;; esac
+    has_battery && { hint="[Y/n]"; def=y; }
+    if read -r -p "$q $hint " r </dev/tty; then r="${r:-$def}"; else r=n; fi
+    case "$r" in y|Y|yes|YES|e|E|evet|EVET) LAPTOP=1 ;; *) LAPTOP=0 ;; esac
+}
+
+install_laptop() {
+    info "Laptop support"
+    if [ "$NO_DEPS" = 0 ]; then
+        local pkgs=()
+        have upower || pkgs+=(upower)
+        if ! have powerprofilesctl; then
+            if have tlp || have tuned-adm; then warn "TLP / tuned is installed: power-profiles-daemon would conflict with it, so it is not installed (the battery still works)"
+            else pkgs+=(power-profiles-daemon); fi
+        fi
+        if [ ${#pkgs[@]} -gt 0 ] && ask "Install ${pkgs[*]}?"; then
+            case "$FAMILY" in
+                arch)   run $SUDO pacman -S --needed --noconfirm "${pkgs[@]}" || MISSING_MANUAL+=("${pkgs[*]}") ;;
+                debian) install_each $SUDO apt-get install -y -- "${pkgs[@]}" ;;
+                fedora) install_each $SUDO dnf install -y -- "${pkgs[@]}" ;;
+                suse)   install_each $SUDO zypper --non-interactive install -- "${pkgs[@]}" ;;
+                *)      MISSING_MANUAL+=("${pkgs[*]}") ;;
+            esac
+            case " ${pkgs[*]} " in *" power-profiles-daemon "*)
+                have systemctl && { run $SUDO systemctl enable --now power-profiles-daemon || MISSING_MANUAL+=("systemctl enable --now power-profiles-daemon"); } ;;
+            esac
+        fi
+    fi
+    set_setting laptop 1 && ok "laptop support switched on (Config > Extras)"
+}
+
+# ------------------------------------------------------------------ hyprglass (the island's glass)
+# The shell has no compositor blur: the island asks for a background effect only to tell hyprglass where its glass goes
+# (mask_mode = "region"), and hyprglass draws its "glass" preset there instead of Hyprland's blur (manage_blur).
+HYPR_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
+HYPRGLASS_REPO="https://github.com/hyprnux/hyprglass"
+HYPRGLASS_MANUAL="hyprglass  -> inside Hyprland: hyprpm update && hyprpm add $HYPRGLASS_REPO && hyprpm enable hyprglass"
+
+hyprpm_has() {             # hyprpm_has <plugin> [enabled]: the plugin is installed (and enabled)
+    have hyprpm || return 1
+    local l; l="$(hyprpm list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -A1 "Plugin $1\$")" || return 1
+    [ -z "${2:-}" ] || grep -q "enabled: true" <<<"$l"
+}
+
+choose_glass() {           # --yes alone: glass on (it is the shell's look); asked otherwise
+    [ -n "$GLASS" ] && return 0
+    [ "$YES" = 1 ] && { GLASS=1; return 0; }
+    local q="Give the island its glass (builds the hyprglass Hyprland plugin with hyprpm)?" r=""
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in tr*) q="Island'a cam efekti verilsin mi (hyprglass Hyprland eklentisi hyprpm ile derlenir)?" ;; esac
+    if read -r -p "$q [Y/n] " r </dev/tty; then :; else r=y; fi
+    case "$r" in n|N|no|NO|h|H|hayir|hayır|HAYIR) GLASS=0 ;; *) GLASS=1 ;; esac
+}
+
+install_hyprglass() {      # install_hyprglass <installed config dir (has hypr/qs-hyprglass.lua)>
+    info "hyprglass (the island's glass)"
+    local src="$1/hypr/qs-hyprglass.lua" conf="$HYPR_DIR/hyprland.lua" dst="$HYPR_DIR/qs-hyprglass.lua" plugin_ok=0
+
+    # 1) the plugin, built by hyprpm against the running Hyprland
+    if hyprpm_has hyprglass enabled; then
+        ok "hyprglass is already installed and enabled"; plugin_ok=1
+    elif ! have hyprpm; then
+        warn "hyprpm not found (it comes with Hyprland)"; MISSING_MANUAL+=("$HYPRGLASS_MANUAL")
+    elif [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        warn "hyprpm needs a running Hyprland session"; MISSING_MANUAL+=("$HYPRGLASS_MANUAL")
+    else
+        run hyprpm update || warn "hyprpm update failed (the plugin build may fail too: hyprpm needs git, cmake, meson, cpio and pkg-config)"
+        if ! hyprpm_has hyprglass; then
+            printf '  %s$%s hyprpm add %s\n' "$B" "$N" "$HYPRGLASS_REPO"
+            # hyprpm asks before it builds: the answer was given here already
+            if [ "$DRY" = 0 ]; then hyprpm add "$HYPRGLASS_REPO" < <(yes) || warn "hyprpm add failed"; fi
+        fi
+        if run hyprpm enable hyprglass; then ok "hyprglass enabled"; plugin_ok=1
+        else err "hyprglass could not be enabled"; MISSING_MANUAL+=("$HYPRGLASS_MANUAL"); fi
+    fi
+
+    # 2) its layer rules, loaded from hyprland.lua (Hyprland 0.55+ Lua config)
+    if [ ! -f "$conf" ]; then
+        warn "$conf not found (the glass rules are for Hyprland's Lua config, 0.55+)"
+        MISSING_MANUAL+=("hyprglass rules -> copy $src next to your hyprland.lua and add: require(\"qs-hyprglass\")")
+        return 0
+    fi
+    run install -Dm644 "$src" "$dst" || { err "could not copy $src"; return 1; }
+    if grep -qsE "require *\(? *[\"']qs-hyprglass[\"']" "$conf"; then
+        ok "hyprland.lua already loads qs-hyprglass"
+    elif grep -sl 'layer *( *"qs-dynamic-island"' "$HYPR_DIR"/*.lua 2>/dev/null | grep -qv "/qs-hyprglass.lua$"; then
+        warn "your Hyprland config already has hyprglass rules for qs-dynamic-island: left as they are"
+        warn "  the shell expects: hg.layer(\"qs-dynamic-island\", { preset = \"glass\", mask_mode = \"region\" })  (see $dst)"
+    elif ask "Load the glass rules from $conf (a backup is made first)?"; then
+        run cp -a "$conf" "$conf.bak-qs-hyprglass-$(date +%Y%m%d-%H%M%S)" || return 1
+        if [ "$DRY" = 1 ]; then echo "  \$ echo 'require(\"qs-hyprglass\")' >> $conf"
+        else printf '\n-- Quickshell: hyprglass glass for the island (installed by install.sh)\nrequire("qs-hyprglass")\n' >> "$conf"; fi
+        ok "hyprland.lua loads qs-hyprglass"
+    fi
+
+    # 3) hyprpm plugins are not loaded by Hyprland itself: something has to run "hyprpm reload" at start
+    if ! grep -qs "hyprpm reload" "$HYPR_DIR"/*.lua 2>/dev/null; then
+        warn "nothing runs \"hyprpm reload\" when Hyprland starts: the plugin would not be loaded after a re-login"
+        MISSING_MANUAL+=("hyprglass at start -> in hyprland.lua: hl.on(\"hyprland.start\", function() hl.exec_cmd(\"hyprpm reload -n && hyprctl reload\") end)")
+    fi
+
+    if [ "$plugin_ok" = 1 ]; then
+        [ "$DRY" = 1 ] || { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl reload >/dev/null 2>&1; }
+        set_setting blur 1 && ok "glass switched on (Config > Effects > Glass)"
+    fi
 }
 
 # ------------------------------------------------------------------ download
@@ -458,6 +672,21 @@ start_shell() {
 }
 
 # ------------------------------------------------------------------ main
+banner() {
+    printf '%s' "$C$B"
+    cat <<'ART'
+
+                  __         ____
+      ____ ______/ /_  ___  / / /
+     / __ `/ ___/ __ \/ _ \/ / /
+    / /_/ (__  ) / / /  __/ / /
+    \__, /____/_/ /_/\___/_/_/
+      /_/
+
+ART
+    printf '%s' "$N"
+}
+banner
 printf '%sQuickshell config installer%s  (%s, family: %s)\n' "$B" "$N" "${ID:-unknown}" "$FAMILY"
 [ "$DRY" = 1 ] && warn "dry run: nothing is changed"
 
@@ -469,23 +698,15 @@ if [ "$NO_DEPS" = 0 ]; then
     if [ -z "$SUDO" ] && [ "$(id -u)" != 0 ] && [ "$DRY" = 0 ]; then
         err "root rights are needed to install packages (sudo or doas not found). Use --no-deps to only copy the config."; exit 1
     fi
-    case "$FAMILY" in
-        arch)   ask "Install the packages with pacman / the AUR?" && install_arch ;;
-        debian) ask "Install the packages with apt?" && install_debian ;;
-        fedora) ask "Install the packages with dnf?" && install_fedora ;;
-        suse)   ask "Install the packages with zypper?" && install_suse ;;
-        *)      warn "unknown distro: install these yourself:"
-                printf '    %s\n' "${ARCH_PKGS[@]}"
-                MISSING_MANUAL+=("all packages above (names are the Arch ones)") ;;
-    esac
-    have hyprctl || MISSING_MANUAL+=("hyprland  -> https://wiki.hypr.land/Getting-Started/Installation/")
-    have matugen || try_cargo_matugen || true
-    [ "$NO_FETCH" = 0 ] && install_fetch
+    install_packages
+    [ "$NO_FETCH" = 0 ] && [ "$OPTIONAL" = 1 ] && install_fetch
 fi
 
 INSTALLED=0
 if [ "$NO_COPY" = 0 ]; then
     choose_aula
+    choose_laptop
+    choose_glass
     info "Downloading the config"
     get_source || exit 1
     if [ "$AULA" = 0 ] && [ "$DRY" = 0 ]; then strip_aula "$WORK/config" || exit 1; fi
@@ -494,6 +715,11 @@ if [ "$NO_COPY" = 0 ]; then
         shell_hook
         build_shader "$TARGET/shaders"
         [ "$AULA" = 1 ] && install_aula "${WORK:+$WORK/config}"
+        case "$LAPTOP" in
+            1) install_laptop ;;
+            0) grep -qs '^laptop=1' "${XDG_CONFIG_HOME:-$HOME/.config}/qs-shell/config" && set_setting laptop 0 ;;
+        esac
+        [ "$GLASS" = 1 ] && install_hyprglass "$TARGET"
     fi
 fi
 

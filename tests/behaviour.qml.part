@@ -37,12 +37,24 @@
                 probe.check("an unplugged monitor is forgotten", shell.pillFrac, 1);
                 shell.server.setSrvTarget("someone@example"); probe.check("server host name", shell.server.srvHost, "example");
                 shell.pillWidth = 144; shell.volume.sliderDragging = false; shell.matugen.matugenScheme = "scheme-vibrant";
+                probe.check("laptop support is off by default", [shell.laptop.enabled, shell.laptop.backend === null, shell.ccTileModel.length], [false, true, 6]);
+                shell.laptop.enabled = true;
+                var b = shell.laptop.backend;
+                probe.check("laptop support creates its module and tile", [b !== null, shell.ccTileModel.length], [true, 7]);
+                var warns = function() { return shell.notifications.history.filter(function(n) { return n.app === "Battery"; }).length; };
+                b.charging = false; b.percent = 19; b.present = true; b.percent = 18;
+                probe.check("battery low is announced once", warns(), 1);
+                b.percent = 9; probe.check("battery critical is announced", warns(), 2);
+                b.charging = true; b.charging = false; probe.check("armed again after charging", warns(), 3);
                 shell.saveSettings();
                 modeBefore = [shell.autoHideIsland, shell.islandHoverOnly];
                 poke.running = true;
             },
             function() {},
             function() {
+                probe.check("NVIDIA numbers come from the running nvidia-smi", [shell.sysStats.nvidia, shell.sysStats.gpuUsage, shell.sysStats.gpuTemp, shell.sysStats.gpuVramTotalGb], [1, 42, 55, 8]);
+                shell.laptop.enabled = false;
+                probe.check("laptop support off removes its module", shell.laptop.backend === null);
                 probe.check("a command through the FIFO is obeyed", JSON.stringify([shell.autoHideIsland, shell.islandHoverOnly]) !== JSON.stringify(probe.modeBefore));
                 read.running = true;
             },

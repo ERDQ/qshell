@@ -14,6 +14,9 @@ for t in timeout bash cat chmod mkdir mkfifo mktemp mv rm ln stdbuf tail head gr
     p="$(command -v "$t")" && ln -s "$p" "$TMP/bin/$t"
 done
 cp -a "$ROOT"/. "$TMP/cfg/"; rm -rf "$TMP/cfg/.git"
+# a pretend nvidia-smi: one sample, then one every 2 s (like -l 2)
+printf '%s\n' '#!/usr/bin/env bash' 'while :; do echo "42, 55.4, 2048, 8192"; case " $* " in *" -l "*) sleep 2 ;; *) exit 0 ;; esac; done' > "$TMP/bin/nvidia-smi"
+chmod +x "$TMP/bin/nvidia-smi"
 find "$TMP/cfg" -name '*.qml' -exec sed -i "s#/tmp/#$TMP/tmp/#g" {} +
 {
     printf 'import Quickshell.Io\nimport qs.data\n'

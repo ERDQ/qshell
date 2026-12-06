@@ -65,15 +65,17 @@ Variants {
             property var noInputReg: Region {}
             mask: rootWindow.screenLock.lockUiUp ? noInputReg : inputReg
 
-            // Glass blur behind the island (toggle lives in the control center). Set to null = no blur.
+            // hyprglass glass behind the island (toggle: Config > Effects > Glass). There is no compositor blur any more: this region only
+            // tells hyprglass WHERE the glass goes (its layer rule uses mask_mode = "region", manage_blur replaces Hyprland's own blur with
+            // the "glass" preset; see hypr/qs-hyprglass.lua). Set to null = no glass.
             // If Quickshell is older than 0.3.0 and the config fails to load, delete this one line.   // BLUR-REQUIRES-QS-0.3
-            // An empty region (island hidden above the screen) would be treated as "blur the whole window",
-            // so the blur request is removed completely while the island is off screen.
+            // An empty region (island hidden above the screen) would be treated as "the whole window",
+            // so the request is removed completely while the island is off screen.
             // (also off as soon as the pill is told to hide, so a leftover region can never keep the blur on)
             // The blur stays on while the pill is still sliding out (slideFrac), otherwise it lost its blur at the moment it was told to hide
             // and looked flat and see-through on its way up. It still switches off once the pill is (almost) off the screen.
-            readonly property bool blurActive: rootWindow.blurEnabled && (islandBar.shown || islandBar.slideFrac > 0.02) && (islandBar.y + islandBar.height * sc) > 8
-            // The notification cards below the island (stacked toasts, and the card under an open panel) are blurred too.
+            readonly property bool blurActive: rootWindow.blurEnabled && !rootWindow.gameMode.active && (islandBar.shown || islandBar.slideFrac > 0.02) && (islandBar.y + islandBar.height * sc) > 8
+            // The notification cards below the island (stacked toasts, and the card under an open panel) get glass too.
             property var blurReg: Region {
                 item: islandBar; radius: Math.round(islandBar.radius * islandWindow.sc)
                 Region { item: toastStackCol.card0; radius: Math.round(rootWindow.radiusL * islandWindow.sc) }
@@ -96,7 +98,7 @@ Variants {
             }
 
             // Soft drop shadow behind the island: stacked rings outside the bar with a smooth gaussian-like falloff (nothing is drawn under the bar,
-            // so it doesn't darken the blurred glass). Plain rectangles = very cheap compared with a blur shader.
+            // so it doesn't darken the glass). Plain rectangles = very cheap compared with a blur shader.
             Item {
                 id: islandShadow
                 x: islandBar.x
@@ -106,7 +108,7 @@ Variants {
                 transformOrigin: Item.Top
                 scale: islandWindow.sc
                 // visible for as long as the pill is on its way (also while it slides out), not only while it is "shown"
-                opacity: ((islandBar.shown || islandBar.slideFrac > 0.02) && rootWindow.shadowEnabled) ? 1.0 : 0.0
+                opacity: ((islandBar.shown || islandBar.slideFrac > 0.02) && rootWindow.shadowEnabled && !rootWindow.gameMode.active) ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: rootWindow.ui(180); easing.type: Easing.OutCubic } }
                 ShadowRings { anchors.fill: parent; host: rootWindow; cornerRadius: islandBar.radius }
             }
@@ -212,7 +214,7 @@ Variants {
                 // even while it was a small pill, which is what made it turn into a tall narrow bar. Changes are followed by hand here instead.
                 onLauncherContentHeightChanged: { if (state === "launcher") height = launcherContentHeight + 56; }
 
-                color: rootWindow.blurEnabled ? Qt.rgba(rootWindow.themeBg.r, rootWindow.themeBg.g, rootWindow.themeBg.b, rootWindow.glassOpacity / 100) : rootWindow.themeBg
+                color: (rootWindow.blurEnabled && !rootWindow.gameMode.active) ? Qt.rgba(rootWindow.themeBg.r, rootWindow.themeBg.g, rootWindow.themeBg.b, rootWindow.glassOpacity / 100) : rootWindow.themeBg
                 border.width: 0
                 clip: true
 
@@ -436,6 +438,17 @@ Variants {
                     }
                 }
 
+                // Idle pill: battery nearly empty (laptop support)
+                Text {
+                    visible: rootWindow.laptop.low && !recIndicator.visible && islandBar.state === "idle"
+                    x: 11
+                    y: Math.round((islandTopBar.height - height) / 2)
+                    text: rootWindow.laptop.batteryIcon()
+                    color: "#F38BA8"
+                    font.family: rootWindow.iconFont
+                    font.pixelSize: 13
+                }
+
                 // Expanded: workspace dots, bottom right (indicator only)
                 Row {
                     anchors.right: parent.right
@@ -474,8 +487,22 @@ Variants {
                     }
                 }
 
+                // Expanded (laptop support): battery next to the date
+                Text {
+                    x: dateLabel.x + dateLabel.width + 14
+                    y: 68
+                    visible: islandBar.pExp > 0 && rootWindow.laptop.hasBattery
+                    text: rootWindow.laptop.batteryIcon() + " " + rootWindow.laptop.percent + "%"
+                    color: rootWindow.laptop.low ? "#F38BA8" : rootWindow.themeFg
+                    font.family: rootWindow.iconFont
+                    font.pixelSize: rootWindow.fsBody
+                    opacity: 0.72 * islandBar.fxOp(islandBar.pExp, 1)
+                    transform: Translate { x: islandBar.fxX(islandBar.pExp, 1, 0); y: islandBar.fxY(islandBar.pExp, 1, 1) }
+                }
+
                 // Expanded: date under the clock
                 Text {
+                    id: dateLabel
                     x: 28
                     y: 68
                     text: rootWindow.dateText

@@ -123,6 +123,13 @@ Row {
         width: 340
         spacing: 10
 
+        CfgToggleRow {
+            rootWindow: self.rootWindow
+            label: "Laptop support (battery, power profile)"
+            checked: rootWindow.laptop.enabled
+            onToggled: { rootWindow.laptop.enabled = !rootWindow.laptop.enabled; rootWindow.saveSettings(); }
+        }
+
         Text {
             text: I18n.tr("SCREENSAVER")
             color: rootWindow.themeAccent

@@ -112,6 +112,7 @@ Scope {
         flag("mgtemplates", "matugen.matugenTemplates"),
         entry("lang", function() { return host.langChoice; }, function(v) { if (/^(auto|en|tr)$/.test(v)) host.langChoice = v; }),
         flagOn("showbt", "showBtTab"),
+        flag("laptop", "laptop.enabled"),
         entry("showwifi", function() { return host.showWifiTab ? "1" : "0"; }, function(v) { host.showWifiTab = (v === "1"); }),
         // old keys, only read
         entry("kbsync", null, function(v) { if (v === "0") host.aula.kbColorMode = 0; }),   // old setting: sync off   // aula

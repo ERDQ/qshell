@@ -89,38 +89,64 @@ Scope {
         triggeredOnStart: true
         onTriggered: {
             if (!sysStatProc.running) sysStatProc.running = true;
-            if (mod.host.widgets.sysWidgetsOn && !gpuStatProc.running) gpuStatProc.running = true;
+            if (mod.host.widgets.sysWidgetsOn && mod.nvidia === 0 && !gpuStatProc.running) gpuStatProc.running = true;
             if (mod.host.widgets.sysWidgetsOn && cpuModel === "" && !sysInfoProc.running) sysInfoProc.running = true;
         }
     }
 
     Timer { id: sysQuickTimer; interval: 600; repeat: false; onTriggered: { if (!sysStatProc.running) sysStatProc.running = true; } }
 
-    // GPU usage / temperature / VRAM (only polled while the System tab is open).
-    // Supports NVIDIA (nvidia-smi) and AMD (amdgpu sysfs). Intel iGPUs have no usage counter -> shown as N/A.
+    // ---- GPU usage / temperature / VRAM (only while a CPU / RAM / GPU desktop widget is shown) ----
+    // NVIDIA: ONE nvidia-smi stays running and prints a line every 2 s (no process start per sample).
+    // Without nvidia-smi (or if it answers nothing) the timer above reads AMD's amdgpu sysfs files instead.
+    // Intel iGPUs have no usage counter -> shown as N/A.
+    property int nvidia: -1             // -1 = not known yet, 0 = no NVIDIA, 1 = the stream works
+
+    property bool nvidiaPause: false    // short rest before a stream that ended is started again
+
+    function gpuApply(u, t, vu, vt) {      // %, degrees C, MiB, MiB (as text or numbers)
+        u = parseFloat(u); t = parseFloat(t); vu = parseFloat(vu); vt = parseFloat(vt);
+        gpuUsage = (isNaN(u) || u < 0) ? -1 : Math.max(0, Math.min(100, u));
+        gpuTemp = (isNaN(t) || t < 0) ? -1 : Math.round(t);
+        gpuVramUsedGb = (isNaN(vu) || isNaN(vt) || vt <= 0) ? -1 : vu / 1024;
+        gpuVramTotalGb = (isNaN(vt) || vt <= 0) ? -1 : vt / 1024;
+    }
+
+    Process {
+        id: gpuStream
+        running: mod.host.widgets.sysWidgetsOn && mod.nvidia !== 0 && !mod.nvidiaPause
+        command: ["bash", "-c", "exec nvidia-smi -i 0 --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits -l 2 2>/dev/null"]
+        stdout: SplitParser {
+            onRead: (line) => {
+                var f = line.split(",");
+                if (f.length !== 4) return;            // error texts have no four columns
+                mod.nvidia = 1;
+                mod.gpuApply(f[0], f[1], f[2], f[3]);
+            }
+        }
+        onExited: {
+            if (!mod.host.widgets.sysWidgetsOn) return;          // stopped by us
+            if (mod.nvidia === 1) { mod.nvidiaPause = true; nvidiaRetry.restart(); }      // driver reload, suspend ...
+            else mod.nvidia = 0;
+        }
+    }
+
+    Timer { id: nvidiaRetry; interval: 10000; repeat: false; onTriggered: mod.nvidiaPause = false }
+
     Process {
         id: gpuStatProc
         command: ["bash", "-c",
-            "out=$(nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr -d ' ');" +
-            "if [ -n \"$out\" ]; then echo \"nv,$out\"; exit 0; fi;" +
             "for d in /sys/class/drm/card*/device; do [ -f $d/gpu_busy_percent ] || continue;" +
             "u=$(cat $d/gpu_busy_percent 2>/dev/null); t=-1;" +
             "for h in $d/hwmon/hwmon*; do v=$(cat $h/temp1_input 2>/dev/null); if [ -n \"$v\" ]; then t=$((v/1000)); break; fi; done;" +
             "vu=$(cat $d/mem_info_vram_used 2>/dev/null); vt=$(cat $d/mem_info_vram_total 2>/dev/null);" +
-            "echo \"amd,$u,$t,$((${vu:-0}/1048576)),$((${vt:-0}/1048576))\"; exit 0; done"
+            "echo \"$u,$t,$((${vu:-0}/1048576)),$((${vt:-0}/1048576))\"; exit 0; done"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
                 var f = this.text.trim().split(",");
-                if (f.length < 5) { gpuUsage = -1; gpuTemp = -1; gpuVramUsedGb = -1; gpuVramTotalGb = -1; return; }
-                var u = parseFloat(f[1]);
-                var t = parseFloat(f[2]);
-                var vu = parseFloat(f[3]);
-                var vt = parseFloat(f[4]);
-                gpuUsage = isNaN(u) ? -1 : Math.max(0, Math.min(100, u));
-                gpuTemp = (isNaN(t) || t < 0) ? -1 : t;
-                gpuVramUsedGb = (isNaN(vu) || isNaN(vt) || vt <= 0) ? -1 : vu / 1024;
-                gpuVramTotalGb = (isNaN(vt) || vt <= 0) ? -1 : vt / 1024;
+                if (f.length < 4) mod.gpuApply(-1, -1, -1, -1);
+                else mod.gpuApply(f[0], f[1], f[2], f[3]);
             }
         }
     }

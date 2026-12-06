@@ -615,8 +615,8 @@ QtObject {
     //                 in that moment, instantly). Right after it has left (blurDelayMs) the wallpaper fades in and blurs: that animation takes
     //                 one second, slow and smooth.
     //       Windows:  Config > Extras "Hide the windows behind the lock screen" (lockHideWindows). On = the wallpaper covers them (above). Off =
-    //                 no wallpaper at all: the windows stay visible, a veil darkens them and, with the glass blur on, the compositor blurs them
-    //                 (background-effect region, the same one the pill uses; its strength is the compositor's, not the blur slider).
+    //                 no wallpaper at all: the windows stay visible and a veil darkens them (there is no compositor
+    //                 blur: the shell's only compositor effect is the hyprglass glass of the island).
     //       Closing:  the clock goes first (it starts at once, while the pill is still opening, if the pill was hidden). When it has started
     //                 to shrink back into the pill, the blur goes away quickly but smoothly (it never holds the unlock back). The pill's clock
     //                 shows again (instantly) as the big clock arrives.
@@ -876,13 +876,9 @@ QtObject {
                     anchors { top: true; bottom: true; left: true; right: true }
                     color: "transparent"
 
-                    // windows visible behind the lock screen: the compositor blurs them (same mechanism as the pill's glass blur)
-                    property var windowBlurReg: Region { item: bgRoot }
-                    BackgroundEffect.blurRegion: (!rootWindow.screenLock.lockHideWindows && rootWindow.blurEnabled && rootWindow.screenLock.lockBlur > 0 && lk.blurP > 0.02) ? windowBlurReg : null
-
                     // The wallpaper: starts as the sharp picture that is on the desktop (nothing changes when it appears), then the
                     // blur grows (blurP). The picture is only loaded while the lock is up (no memory in between).
-                    // With lockHideWindows off there is no wallpaper: only the veil below, and the compositor blurs the windows behind.
+                    // With lockHideWindows off there is no wallpaper: only the veil below darkens the windows behind (no compositor blur).
                     Item {
                         id: bgRoot
                         anchors.fill: parent

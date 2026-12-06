@@ -21,6 +21,8 @@ so they do not appear in them; they are turned on in Config.
 ## Features
 
 - **Island:** clock, media, notifications, volume / brightness indicator; fixed, auto-hide or hidden mode.
+- **Laptop support (optional):** battery in the island, low battery warnings, a power profile tile.
+- **Game Mode:** effects and animations off while a `gamemoderun` game is on screen, or by hand from its tile.
 - **Control center:** quick tiles, notification history, Bluetooth, optional Wi-Fi, timer, phrases, `fetch` logo.
 - **Launcher:** applications, calculator, web search, files, shell commands, clipboard history, force-kill.
 - **Wallpapers:** images, mp4 and GLSL shaders, with colors taken from the wallpaper (matugen).
@@ -47,13 +49,17 @@ bash install.sh                                 # asks before each step, downloa
 |---|---|
 | `--check` | only lists what is missing |
 | `--yes` / `--dry-run` | no questions / only show what would be done |
+| `--optional` / `--no-optional` | also install the missing optional programs / only what is required (asked when neither is given) |
 | `--no-deps` / `--no-copy` | only copy the config / only install packages |
 | `--no-fetch` | do not build `fetch` (the 3D logo) |
 | `--aula` / `--no-aula` | you have / do not have an Aula F75 Max keyboard (without it every trace of it is left out) |
+| `--laptop` / `--no-laptop` | laptop support (upower, power-profiles-daemon) on / off; asked when neither is given, `--yes` alone leaves it alone |
+| `--glass` / `--no-glass` | the island's glass: builds the [hyprglass](https://github.com/hyprnux/hyprglass) plugin with `hyprpm` and loads `qs-hyprglass.lua` from `hyprland.lua`; asked when neither is given, `--yes` alone turns it on |
 | `--repo <url>` | git repository to download from |
 | `--local` | install the files next to the script instead of downloading |
 | `--no-start` | do not start the shell at the end |
 
+Only missing packages are installed; something that is already there (for example `hyprland-git` or `quickshell-git` from the AUR) is left alone.
 On Arch (and Arch based distros) everything is automatic. On Debian / Fedora / openSUSE the packages that exist are installed and the rest
 (quickshell, awww, matugen) is listed with where to get it. Then start the shell with `quickshell`, or add `exec-once = quickshell` to your Hyprland config.
 
@@ -93,6 +99,14 @@ These live in `modules/`. Each one is created only while its switch is on: while
 | Part | Switch | Where |
 |---|---|---|
 | Aula F75 Max keyboard RGB | Config > Extras (off by default) | `modules/ModKeyboard.qml` |
+| Laptop: battery, power profile | Config > Extras or `install.sh --laptop` (off by default) | `modules/ModLaptop.qml` |
+
+**Glass (hyprglass):** the shell uses no compositor blur. The island's glass is the [hyprglass](https://github.com/hyprnux/hyprglass) Hyprland plugin
+with its `glass` preset. The island only tells hyprglass where the glass goes (a background-effect region: the pill and the notification cards,
+never the shadow); hyprglass draws its glass there instead of Hyprland's blur (`manage_blur`). The rules are in `hypr/qs-hyprglass.lua`, which
+`install.sh --glass` copies to `~/.config/hypr/` and loads with `require("qs-hyprglass")`. Hyprland has to load the plugin at start: something
+in `hyprland.lua` must run `hyprpm reload` (the installer tells you if nothing does). Switch: Config > Effects > Glass. hyprglass also puts
+glass on windows by default; see its README to change that.
 | Server monitor (ssh / podman watcher) | Config > Connections > Server mode | `modules/ModServerMonitor.qml` |
 | Navidrome player | Server mode | `modules/Navidrome.qml` (+ `NavidromeTab.qml`, `NavidromeWidget` in `Desktop.qml`) |
 | Song download | Server mode | `modules/SongDownload.qml` (+ `SongDownloadTab.qml`) |
@@ -169,6 +183,7 @@ Set `QS_LONGCMD_THRESHOLD` (seconds) and `QS_LONGCMD_IGNORE` (commands to skip) 
 | `widgets/` | Visuals shared between windows. |
 | `scripts/` | Shell scripts the shell runs (wallpaper, system numbers, Wi-Fi, Bluetooth, recorder, ...), `aula-rgb` and the shell-rc helpers. |
 | `shaders/` | Screensaver shader: source and the ready-made baked file. |
+| `hypr/` | `qs-hyprglass.lua`: the hyprglass layer rules for the island's glass (loaded from `hyprland.lua`). |
 | `docs/` | Screenshots. |
 | `tests/` | `check.sh`: syntax, translations, service members and the keyboard-free build. `behaviour.sh`: runs the shell in a private virtual compositor and checks what it does. GitHub runs both on every push. |
 | `install.sh` | Installer. |

@@ -1,4 +1,4 @@
-import QtQuick
+ import QtQuick
 import qs.core
 import qs.windows
 import qs.windows.config

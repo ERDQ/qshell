@@ -28,7 +28,7 @@ Scope {
     readonly property var _dayNamesEn: Data._dayNamesEn
     readonly property var _monthNamesEn: Data._monthNamesEn
     readonly property var _monthNamesUp: Data._monthNamesUp
-    readonly property var ccTileModel: Data.ccTileModel
+    readonly property var ccTileModel: laptop.enabled ? Data.ccTileModel.concat(Data.ccLaptopTiles) : Data.ccTileModel
     readonly property var powerModel: Data.powerModel
     readonly property var ccTopTabs: Data.ccTopTabs
     readonly property var cfgSubTabs: Data.cfgSubTabs
@@ -309,7 +309,7 @@ Scope {
 
     property string wpColor: ""            // last color extracted from the wallpaper
 
-    property int glassOpacity: 72          // island background opacity (%) while blur is on; lower = more glass
+    property int glassOpacity: 72          // island background opacity (%) while the glass is on; lower = more glass
 
     property int shadowLevel: 60           // shadow intensity 0..100
 
@@ -317,7 +317,7 @@ Scope {
 
     property real uiScale: 1.0             // island scale; change via 'uiscale=1.15' in ~/.config/qs-shell/config
 
-    property bool blurEnabled: false      // glass blur behind the island (needs Quickshell >= 0.3.0 + compositor support)
+    property bool blurEnabled: false      // hyprglass glass behind the island (needs Quickshell >= 0.3.0 + the hyprglass plugin); saved as "blur"
 
     property bool anyMenuVisible: ccVisible || powerVisible || launcherVisible || clipboard.clipVisible
 
@@ -906,6 +906,7 @@ Scope {
     readonly property alias sysStats: sysStatsService
     readonly property alias volume: volumeService
     readonly property alias tiles: tilesService
+    readonly property alias gameMode: gameModeService
 
     LauncherService { id: launcherService; host: rootWindow }
     KittyService { id: kittyService; host: rootWindow }
@@ -915,4 +916,5 @@ Scope {
     SystemStatsService { id: sysStatsService; host: rootWindow }
     VolumeService { id: volumeService; host: rootWindow }
     TileService { id: tilesService; host: rootWindow }
+    GameModeService { id: gameModeService; host: rootWindow }
 }

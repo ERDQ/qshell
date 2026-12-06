@@ -362,7 +362,7 @@ Singleton {
         { id: "scheme-smart", label: "Smart" }
     ]
 
-    // ---- Effects (blur / shadow) ----
+    // ---- Effects (glass / shadow) ----
     readonly property var fxBlurModel: [
         { key: "glass", label: "Glass opacity (lower = more see-through)", min: 30, max: 95, step: 1 }
     ]
@@ -397,7 +397,13 @@ Singleton {
         { id: "dnd",       label: I18n.tr("Do Not Disturb") },
         { id: "night",     label: I18n.tr("Night Light") },
         { id: "ada",       label: I18n.tr("Island Mode") },
-        { id: "wpaccent",  label: I18n.tr("Accent Color") }
+        { id: "wpaccent",  label: I18n.tr("Accent Color") },
+        { id: "gamemode",  label: I18n.tr("Game Mode") }
+    ]
+
+    // extra tiles while laptop support is on
+    readonly property var ccLaptopTiles: [
+        { id: "profile",   label: I18n.tr("Power") }
     ]
 
     readonly property var powerModel: [

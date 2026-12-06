@@ -2,8 +2,23 @@
 
 Newest first.
 
+## 2026-12-06
+
+- **Game Mode:** while a program started with `gamemoderun` has a window on a visible workspace, Hyprland's blur, shadows and
+  animations, hyprglass, hyprslide and the shell's own animations, island shadow and glass are switched off; switch workspace and they
+  come back. The values are remembered and put back exactly, `hyprland.lua` is not touched. Also a control center tile (works without a
+  game) and the `GAMEMODE` FIFO command.
+
 ## 2026-12-03
 
+- **Glass instead of blur:** the shell no longer uses any compositor blur. The island's glass is the hyprglass plugin's `glass` preset
+  (`hypr/qs-hyprglass.lua`); the island's background-effect region only says where it goes. The lock screen no longer blurs the windows
+  behind it (the veil still darkens them). Config > Effects: "Blur" is now "Glass". `install.sh --glass` builds hyprglass with hyprpm and
+  loads the rules from `hyprland.lua`.
+- **Installer:** installs only what is missing; optional programs are a separate question (`--optional`); a Hyprland from the AUR is
+  recognised and left alone; greets with a `qshell` banner.
+- **Laptop support (optional):** battery, low battery warnings, power profile tile; `install.sh --laptop`.
+- **NVIDIA:** one running `nvidia-smi -l 2` instead of a new process every 2 seconds.
 - **Code:** the two big core files went from about 1800 lines each to under 1000. Every job (launcher, volume, quick tiles, clipboard, widgets,
   server, fonts, effects and so on) is now one file in `services/`. Long shell scripts moved out of the QML into `scripts/`, and the screensaver
   shader source into `shaders/gradtext.frag`.

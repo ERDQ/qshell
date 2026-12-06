@@ -70,6 +70,8 @@ Singleton {
         ", ~/Downloads and the Steam workshop": ", ~/Downloads ve Steam atölyesi",
         "Accent": "Vurgu",
         "Accent Color": "Vurgu Rengi",
+        "Game Mode": "Oyun Modu",
+        "Game": "Oyun",
         "Accent color": "Vurgu rengi",
         "Add your own phrases in the Phrases tab": "Kendi cümlelerinizi Cümleler sekmesinden ekleyin",
         "Album": "Albüm",
@@ -78,7 +80,7 @@ Singleton {
         "Apps": "Uygulamalar",
         "Auto": "Otomatik",
         "BACKGROUND TINT": "ARKA PLAN TONU",
-        "BLUR": "BULANIKLIK",
+        "GLASS": "CAM",
         "Background": "Arka plan",
         "Battery  ": "Pil  ",   // aula
         "Bluetooth is off": "Bluetooth kapalı",
@@ -110,7 +112,6 @@ Singleton {
         "Extras": "Ekstralar",
         "FONT": "YAZI TİPİ",
         "Fade while sliding": "Kayarken solsun",
-        "Files": "Dosyalar",
         "Folder: ": "Klasör: ",
         "Follow Hyprland workspace animation: ": "Hyprland çalışma alanı animasyonunu izle: ",
         "Font": "Yazı tipi",
@@ -132,7 +133,7 @@ Singleton {
         "Screensaver clock font (name of an installed font, then Enter)": "Ekran koruyucu saat yazı tipi (kurulu bir yazı tipinin adı, sonra Enter)",
         "Log Out": "Oturumu Kapat",
         "Looking for fetch ...": "fetch aranıyor ...",
-        "Lower opacity lets more of the blurred background show through. Blur must be turned on for this to have an effect.": "Düşük opaklık, bulanık arka planın daha fazla görünmesini sağlar. Etkili olması için bulanıklık açık olmalıdır.",
+        "The glass comes from the hyprglass Hyprland plugin (glass preset). Lower opacity lets more of it show through. Glass must be turned on for this to have an effect.": "Cam efekti hyprglass Hyprland eklentisinden gelir (glass preset). Düşük opaklık camın daha fazla görünmesini sağlar. Etkili olması için cam açık olmalıdır.",
         "MAIN PILL": "ANA HAP",
         "Main folder": "Ana klasör",
         "Manual color": "Elle renk",   // aula
@@ -433,6 +434,13 @@ Singleton {
         "weather and downloads": "hava durumu ve indirmeler",
         "colors from the wallpaper": "duvar kağıdından renkler",
         "wallpapers": "duvar kağıtları",
-        "Wi-Fi": "Wi-Fi"
+        "Wi-Fi": "Wi-Fi",
+        "Files": "Dosyalar",
+        "Laptop support (battery, power profile)": "Laptop desteği (pil, güç profili)",
+        "Power saver": "Güç tasarrufu",
+        "Performance": "Performans",
+        "Balanced": "Dengeli",
+        "Battery low": "Pil azaldı",
+        "Battery critical": "Pil bitmek üzere"
     })
 }
