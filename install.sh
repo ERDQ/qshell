@@ -24,8 +24,8 @@
 # It downloads the config, builds the screensaver shader from shaders/gradtext.frag (needs qsb - found
 # automatically), copies it to ~/.config/quickshell (an existing folder is moved aside first, never deleted) and builds fetch.
 # It does NOT install any font: the shell's icons need the JetBrainsMono Nerd Font.
-# The island's glass is the hyprglass plugin (github.com/hyprnux/hyprglass, "glass" preset), not a compositor blur:
-# with --glass the plugin is built with hyprpm and ~/.config/hypr/qs-hyprglass.lua is loaded from hyprland.lua.
+# The island's glass is the hyprglass plugin, "glass" preset, not a compositor blur. With --glass the qshell fork
+# (github.com/ERDQ/hyprglass: upstream hyprnux/hyprglass + only the island's region AA patch, written with AI) is built with hyprpm and ~/.config/hypr/qs-hyprglass.lua is loaded from hyprland.lua.
 #
 # Arch (and Arch based: CachyOS, EndeavourOS, Manjaro ...): everything is automatic (pacman + an AUR helper).
 # Debian / Ubuntu / Fedora / openSUSE: the packages that exist are installed, the rest (quickshell, awww, matugen)
@@ -539,8 +539,19 @@ install_laptop() {
 # The shell has no compositor blur: the island asks for a background effect only to tell hyprglass where its glass goes
 # (mask_mode = "region"), and hyprglass draws its "glass" preset there instead of Hyprland's blur (manage_blur).
 HYPR_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
-HYPRGLASS_REPO="https://github.com/hyprnux/hyprglass"
+# The qshell fork of hyprglass: upstream plus ONLY the region AA patch the island needs (smooth capsule edge, glass shape
+# following the island's region). The patch was written with AI; see the fork's README.
+HYPRGLASS_REPO="https://github.com/ERDQ/hyprglass"
+HYPRGLASS_REPO_NAME="hyprglass-qshell"
+HYPRGLASS_UPSTREAM="https://github.com/hyprnux/hyprglass"
 HYPRGLASS_MANUAL="hyprglass  -> inside Hyprland: hyprpm update && hyprpm add $HYPRGLASS_REPO && hyprpm enable hyprglass"
+
+hyprpm_repo_of() {         # hyprpm_repo_of <plugin>: name of the hyprpm repository that has it (empty: none)
+    have hyprpm || return 0
+    hyprpm list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk -v p="$1" '
+        /Repository / { r = $0; sub(/.*Repository /, "", r); sub(/ \(by.*$/, "", r); sub(/:$/, "", r) }
+        $0 ~ "Plugin " p "$" { print r; exit }'
+}
 
 hyprpm_has() {             # hyprpm_has <plugin> [enabled]: the plugin is installed (and enabled)
     have hyprpm || return 1
@@ -561,15 +572,28 @@ install_hyprglass() {      # install_hyprglass <installed config dir (has hypr/q
     info "hyprglass (the island's glass)"
     local src="$1/hypr/qs-hyprglass.lua" conf="$HYPR_DIR/hyprland.lua" dst="$HYPR_DIR/qs-hyprglass.lua" plugin_ok=0
 
-    # 1) the plugin, built by hyprpm against the running Hyprland
-    if hyprpm_has hyprglass enabled; then
-        ok "hyprglass is already installed and enabled"; plugin_ok=1
+    # 1) the plugin (qshell fork), built by hyprpm against the running Hyprland
+    local repo; repo="$(hyprpm_repo_of hyprglass)"
+    if grep -qsE "plugin load.*hyprglass" "$HYPR_DIR"/*.lua 2>/dev/null; then
+        # loaded by hand from hyprland.lua (a self-built .so): hyprpm would load a second copy
+        warn "your hyprland.lua loads a hyprglass .so itself: left as it is (the island wants the region AA patch from $HYPRGLASS_REPO)"
+        plugin_ok=1
+    elif [ "$repo" = "$HYPRGLASS_REPO_NAME" ] && hyprpm_has hyprglass enabled; then
+        ok "hyprglass (qshell fork) is already installed and enabled"; plugin_ok=1
     elif ! have hyprpm; then
         warn "hyprpm not found (it comes with Hyprland)"; MISSING_MANUAL+=("$HYPRGLASS_MANUAL")
     elif [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
         warn "hyprpm needs a running Hyprland session"; MISSING_MANUAL+=("$HYPRGLASS_MANUAL")
     else
         run hyprpm update || warn "hyprpm update failed (the plugin build may fail too: hyprpm needs git, cmake, meson, cpio and pkg-config)"
+        # upstream hyprglass has the same plugin name: it has to go before the fork can be added
+        if [ -n "$repo" ] && [ "$repo" != "$HYPRGLASS_REPO_NAME" ]; then
+            if ask "hyprglass from \"$repo\" is installed. Replace it with the qshell fork (upstream + the island's region AA patch)?"; then
+                run hyprpm remove "$repo" || run hyprpm remove "$HYPRGLASS_UPSTREAM" || warn "hyprpm remove failed"
+            else
+                warn "kept upstream hyprglass: the island's edge stays stair-stepped (no region AA patch)"
+            fi
+        fi
         if ! hyprpm_has hyprglass; then
             printf '  %s$%s hyprpm add %s\n' "$B" "$N" "$HYPRGLASS_REPO"
             # hyprpm asks before it builds: the answer was given here already

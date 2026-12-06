@@ -54,7 +54,7 @@ bash install.sh                                 # asks before each step, downloa
 | `--no-fetch` | do not build `fetch` (the 3D logo) |
 | `--aula` / `--no-aula` | you have / do not have an Aula F75 Max keyboard (without it every trace of it is left out) |
 | `--laptop` / `--no-laptop` | laptop support (upower, power-profiles-daemon) on / off; asked when neither is given, `--yes` alone leaves it alone |
-| `--glass` / `--no-glass` | the island's glass: builds the [hyprglass](https://github.com/hyprnux/hyprglass) plugin with `hyprpm` and loads `qs-hyprglass.lua` from `hyprland.lua`; asked when neither is given, `--yes` alone turns it on |
+| `--glass` / `--no-glass` | the island's glass: builds the [qshell fork of hyprglass](https://github.com/ERDQ/hyprglass) with `hyprpm` and loads `qs-hyprglass.lua` from `hyprland.lua`; asked when neither is given, `--yes` alone turns it on |
 | `--repo <url>` | git repository to download from |
 | `--local` | install the files next to the script instead of downloading |
 | `--no-start` | do not start the shell at the end |
@@ -102,7 +102,9 @@ These live in `modules/`. Each one is created only while its switch is on: while
 | Laptop: battery, power profile | Config > Extras or `install.sh --laptop` (off by default) | `modules/ModLaptop.qml` |
 
 **Glass (hyprglass):** the shell uses no compositor blur. The island's glass is the [hyprglass](https://github.com/hyprnux/hyprglass) Hyprland plugin
-with its `glass` preset. The island only tells hyprglass where the glass goes (a background-effect region: the pill and the notification cards,
+with its `glass` preset. The installer uses the qshell fork, [ERDQ/hyprglass](https://github.com/ERDQ/hyprglass): upstream plus only the
+region AA patch the island needs (smooth capsule edge, no stair steps). **That patch was written with AI (Claude)**; with stock hyprglass
+the island works too, its edge is just stair-stepped. An installed upstream hyprglass is replaced only after asking. The island only tells hyprglass where the glass goes (a background-effect region: the pill and the notification cards,
 never the shadow); hyprglass draws its glass there instead of Hyprland's blur (`manage_blur`). The rules are in `hypr/qs-hyprglass.lua`, which
 `install.sh --glass` copies to `~/.config/hypr/` and loads with `require("qs-hyprglass")`. Hyprland has to load the plugin at start: something
 in `hyprland.lua` must run `hyprpm reload` (the installer tells you if nothing does). Switch: Config > Effects > Glass. hyprglass also puts

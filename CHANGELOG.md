@@ -8,6 +8,9 @@ Newest first.
   animations, hyprglass, hyprslide and the shell's own animations, island shadow and glass are switched off; switch workspace and they
   come back. The values are remembered and put back exactly, `hyprland.lua` is not touched. Also a control center tile (works without a
   game) and the `GAMEMODE` FIFO command.
+- **Glass:** `install.sh --glass` now installs the qshell fork of hyprglass ([ERDQ/hyprglass](https://github.com/ERDQ/hyprglass)):
+  upstream plus only the island's region AA patch (smooth capsule edge, no stair steps, no black pill). An installed upstream
+  hyprglass is replaced only after asking. **The patch was written with AI (Claude).**
 
 ## 2026-12-03
 
